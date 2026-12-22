@@ -2,7 +2,7 @@
 
 혼다·야마하 8개 기종(23개 세대)의 순정 부품을 **기종 → 세대/연식 → 분류 → 도면(부품 전개도) → 품목** 순으로 찾아, **스마트스토어 상품 페이지로 바로 장바구니 담기**까지 이어 주는 정적 웹페이지입니다.
 
-- 배포 주소(예정): https://motoplantmanager-cloud.github.io/parts-finder/
+- 배포 주소: https://motoplantmanager-cloud.github.io/Parts-finder/ (저장소: https://github.com/motoplantmanager-cloud/Parts-finder)
 - 811개 품번 → 스마트스토어 상품 링크 (`data.js`의 `storeByPn`)
 - 외부 서버·API 없이 정적 파일만으로 동작합니다 (GitHub Pages 그대로 배포 가능)
 
@@ -25,9 +25,10 @@
 
 ## 배포
 
-이 폴더는 `main` 브랜치로 `git init` 되어 있고, 원격 `origin`이 `https://github.com/motoplantmanager-cloud/parts-finder.git`로 설정되어 있습니다.
-GitHub에 저장소를 만든 뒤 GitHub Pages를 `main / (root)`로 켜면 됩니다.
+이 폴더는 `main` 브랜치로 `git init` 되어 있고, 원격 `origin`이 `https://github.com/motoplantmanager-cloud/Parts-finder.git`로 설정되어 있습니다.
+2026-12-22 `main` 브랜치 푸시 완료. GitHub 저장소 **Settings → Pages → Build and deployment → Source: `Deploy from a branch` → Branch: `main` / `/ (root)` → Save**만 켜면 사이트가 열립니다.
 
 ```bash
-git push -u origin main
+# 이후 수정 시
+git add -A && git commit -m "..." && git push
 ```
