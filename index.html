@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="모토플랜트 파츠 파인더 — 혼다·야마하 8개 기종 23개 세대의 순정 부품을 도면·품번으로 찾아 스마트스토어 장바구니로 바로 담는 부품 카탈로그">
+<meta property="og:type" content="website">
+<meta property="og:title" content="모토플랜트 파츠 파인더">
+<meta property="og:description" content="혼다·야마하 8개 기종 23개 세대의 순정 부품을 도면·품번으로 찾아 스마트스토어 장바구니로 바로 담으세요.">
+<meta name="twitter:card" content="summary">
+<title>모토플랜트 파츠 파인더</title>
+<style>
+  /* ---------- 모토플랜트 파츠 파인더 · 화면의 결 ----------
+     무엇을 보여 주는가: 혼다 포르자(350 / 300)와 야마하 XMAX 300 순정 부품을 기종 → 분류 → 품목 순으로 좁혀가며
+     골라 담고, 스마트스토어 장바구니 담기 체크리스트로 이어 주는 소비자용 부품 찾기.
+     결: 부품 카탈로그 종이 한 장. 바탕은 따뜻한 회색 종이, 매 사이는 흰 카드, 한 단계 안쪽은 회색 채움.
+     액션·선택만 혼다 레드(--accent). 상태는 초록(구매 가능)·회색(등록 예정)·빨강(품절)으로만 말한다.
+     선으로 나누지 않고 여백과 톤으로 나눈다. 그림은 1단계 기종 카드의 실사 사진과 3단계 전개도 도면뿐. */
+  :root{
+    --bg:#F4F4F1;
+    --surface:#FFFFFF;
+    --fill:#EEEDE8;
+    --fill-2:#E4E2DB;
+    --line:rgba(20,22,26,.08);
+    --text:#14161A;
+    --quiet:#5C626D;
+    --faint:#6E7480;
+    --accent:#D8261C;
+    --accent-soft:rgba(216,38,28,.10);
+    --on-accent:#FFFFFF;
+    --ok:#116B38;
+    --ok-soft:rgba(17,107,56,.11);
+    --wdone:#116B38;
+    --bg0:rgba(244,244,241,0);
+    --hd:112px; /* 상단 .top 높이 — 스크립트가 실측해 덮어쓴다 */
+    --shadow-bar:0 -8px 28px rgba(20,22,26,.12);
+    --r-card:20px;
+    --r-in:12px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0F1114;
+      --surface:#1A1C21;
+      --fill:#23262C;
+      --fill-2:#2D3139;
+      --line:rgba(255,255,255,.14);
+      --text:#F2F3F5;
+      --quiet:#AEB4BF;
+      --faint:#868D9B;
+      --accent:#FF6B5E;
+      --accent-soft:rgba(255,107,94,.15);
+      --on-accent:#1B0907;
+      --ok:#5ED28D;
+      --ok-soft:rgba(94,210,141,.14);
+      --bg0:rgba(15,17,20,0);
+      --shadow-bar:0 -8px 28px rgba(0,0,0,.55);
+    }
+  }
+
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+    font-size:15px;
+    line-height:1.45;
+    font-variant-numeric:tabular-nums;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    -webkit-tap-highlight-color:transparent;
+    min-height:100vh;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+  a{color:inherit}
+  h1,h2,h3,p{margin:0}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .glyph{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px}
+
+  /* ---------- 상단 ---------- */
+  .top{position:sticky;top:0;z-index:30;background:var(--bg);padding:8px 0 4px}
+  .top-in{max-width:920px;margin:0 auto;padding:0 16px}
+  .top-row{display:flex;align-items:center;gap:8px;min-height:44px}
+  .back{width:44px;height:44px;margin-left:-10px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .12s ease-out}
+  .back:active{transform:scale(.94)}
+  .back .glyph{width:24px;height:24px}
+  .titles{flex:1;min-width:0}
+  .crumb{font-size:12.5px;color:var(--quiet);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crumb:empty{display:none}
+  .top-title{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.28;text-wrap:balance}
+  .top.is-home .top-title{font-size:27px;letter-spacing:-.03em}
+
+  .search{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--surface);border-radius:999px;padding:0 8px 0 16px;height:48px;overflow:hidden;transition:box-shadow .15s ease-out,height .22s cubic-bezier(.2,.7,.2,1),margin-top .22s cubic-bezier(.2,.7,.2,1),padding .22s cubic-bezier(.2,.7,.2,1),opacity .16s ease-out}
+  /* 전개도 리스트를 위로 올리면(is-condensed) 검색바 한 단(48px+8px)을 접어 리스트 영역을 넓힌다 */
+  body.is-fiche.is-condensed .top .search{height:0;margin-top:0;padding-top:0;padding-bottom:0;opacity:0;pointer-events:none}
+  .search:focus-within{box-shadow:0 0 0 2px var(--accent)}
+  .search > .glyph{width:19px;height:19px;color:var(--faint)}
+  .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15px;color:var(--text);padding:0;height:46px}
+  .search input::placeholder{color:var(--faint)}
+  .search input::-webkit-search-cancel-button{display:none}
+  .qclear{width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--quiet);flex:none}
+  .qclear .glyph{width:18px;height:18px}
+  .qclear[hidden]{display:none}
+
+  /* ---------- 본문 ---------- */
+  main{max-width:920px;margin:0 auto;padding:4px 16px calc(152px + env(safe-area-inset-bottom))}
+  main.no-bar{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+  .view{animation:viewIn .18s ease-out}
+  @keyframes viewIn{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){ .view{animation:none} *{transition:none!important} }
+
+  .lead{font-size:15px;color:var(--quiet);line-height:1.5;margin:6px 0 18px}
+  .lead b{color:var(--text);font-weight:700}
+  .lead .nb{white-space:nowrap}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 10px}
+  .sec-head h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
+  .sec-head .hint{font-size:12.5px;color:var(--quiet)}
+
+  /* 1단계 · 기종 대표 카드 (2열 컴팩트 그리드 — 기종이 늘어도 한눈에 들어오게) */
+  .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .gcard{display:flex;flex-direction:column;text-align:left;background:var(--surface);border-radius:var(--r-card);padding:8px 8px 12px;width:100%;min-width:0;transition:transform .12s ease-out}
+  .gcard:active{transform:scale(.98)}
+  .gcard-art{display:flex;align-items:center;justify-content:center;background:#FFFFFF;border-radius:var(--r-in);aspect-ratio:4/3;overflow:hidden}
+  .gcard-art img{display:block;width:100%;height:100%;object-fit:contain}
+  .gcard-body{display:flex;flex-direction:column;padding:9px 5px 0;min-width:0}
+  .gcard-brand{font-family:"Barlow Condensed",Pretendard,system-ui,sans-serif;font-size:13.5px;font-weight:800;letter-spacing:.13em;color:var(--accent);line-height:1.2}
+  .gcard-namerow{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:1px}
+  .gcard-name{font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.28;min-width:0}
+  .gcard-name small{font-family:"Barlow Condensed",Pretendard,system-ui,sans-serif;font-size:14.5px;font-weight:700;letter-spacing:.05em;color:var(--quiet);margin-left:2px}
+  .gcard-name.sm{font-size:16.5px;letter-spacing:-.03em;white-space:nowrap}
+  .gcard-go{width:18px;height:18px;color:var(--faint);flex:none}
+  .gcard-meta{display:flex;flex-direction:column;font-size:12px;color:var(--quiet);margin-top:4px;line-height:1.42}
+  .gcard-meta b{color:var(--text);font-weight:700}
+  @media (min-width:720px){
+    .mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .gcard-name{font-size:21px}
+    .gcard-name.sm{font-size:19px}
+  }
+  .home-note{font-size:12.5px;color:var(--quiet);line-height:1.55;margin:18px 4px 0}
+
+  /* 1단계-2 · 세대/연식 선택 카드 */
+  .ylist{display:grid;gap:10px}
+  .ycard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border-radius:var(--r-card);padding:10px;transition:transform .12s ease-out}
+  .ycard:active{transform:scale(.985)}
+  .ycard-art{flex:none;width:112px;aspect-ratio:4/3;background:#FFFFFF;border-radius:var(--r-in);overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .ycard-art img{display:block;width:100%;height:100%;object-fit:contain}
+  .ycard-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .ycard-titlerow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
+  .ycard-name{font-size:17.5px;font-weight:800;letter-spacing:-.02em;line-height:1.28}
+  .genchip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 8px;line-height:1.35;white-space:nowrap}
+  .ycard-years{font-size:14.5px;font-weight:700;letter-spacing:-.01em;margin-top:2px;line-height:1.3}
+  .ycard-meta{display:flex;flex-direction:column;font-size:12px;color:var(--quiet);margin-top:3px;line-height:1.4}
+  .ycard-go{width:18px;height:18px;color:var(--faint);flex:none;margin-left:auto}
+  @media (min-width:720px){
+    .ylist{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  }
+
+  /* 2단계 · 대분류 카드 */
+  .catgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .ccard{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--surface);border-radius:var(--r-card);padding:12px 12px 14px;min-height:118px;transition:transform .12s ease-out}
+  .ccard:active{transform:scale(.97)}
+  .ccard .glyph{width:26px;height:26px;margin-bottom:10px}
+  .ccard-thumb{width:100%;height:78px;border-radius:10px;background:#FFFFFF;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:10px;padding:4px}
+  .ccard-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+  .ccard-thumb .sprite{display:block;height:100%;width:auto;max-width:100%;background-repeat:no-repeat;background-color:#FFFFFF}
+  /* 스마트스토어 상품 썸네일(128px 스프라이트 타일) — 누르면 상품 페이지가 새 탭으로 열린다 */
+  .stmb{flex:none;width:52px;height:52px;border-radius:12px;overflow:hidden;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,22,26,.08);display:block;transition:transform .12s ease-out}
+  .stmb:active{transform:scale(.95)}
+  .stmb.no-link{cursor:default}
+  .stmb.no-link:active{transform:none}
+  .stmb-art{display:block;width:100%;height:100%;background-repeat:no-repeat;background-color:#FFFFFF}
+  @media (prefers-color-scheme: dark){ .stmb{box-shadow:0 0 0 1px rgba(255,255,255,.16)} }
+  .cname{font-size:16.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .cdesc{font-size:12px;color:var(--quiet);line-height:1.38;margin-top:2px}
+  .ccount{font-size:12.5px;color:var(--quiet);margin-top:auto;padding-top:10px}
+  .ccount b{color:var(--text);font-weight:700}
+  .cdraw{color:var(--accent);font-weight:700;font-size:11.5px;margin-left:4px}
+  @media (min-width:720px){
+    .catgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+
+  /* 3단계 · 부품 목록 */
+  .plist{display:grid;gap:10px}
+  .part{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--surface);border-radius:var(--r-card);padding:14px 14px 14px 16px;transition:box-shadow .15s ease-out}
+  .part.is-on{box-shadow:inset 0 0 0 2px var(--accent)}
+  .part-main{min-width:0;flex:1}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+  .badge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:.01em;line-height:1.35}
+  .badge.ok{background:var(--ok-soft);color:var(--ok)}
+  .badge.wait{background:var(--fill);color:var(--quiet)}
+  .badge.out{background:var(--accent-soft);color:var(--accent)}
+  .pname{font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.34}
+  .ppn{font-family:"JetBrains Mono",ui-monospace,"SF Mono",monospace;font-size:12.5px;color:var(--quiet);margin-top:3px;letter-spacing:-.01em}
+  .pfit{font-size:12px;color:var(--faint);margin-top:3px}
+  .pfit .pcat{color:var(--quiet)}
+  .part-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+  .pprice{font-size:16.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .pprice .w{font-size:12.5px;font-weight:600;color:var(--quiet);margin-left:1px}
+  .pprice.unknown{font-size:13.5px;font-weight:700;color:var(--quiet)}
+  .addbtn{min-width:78px;height:44px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--text);font-size:14.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out}
+  .addbtn .glyph{width:16px;height:16px}
+  .addbtn.on{background:var(--accent);color:var(--on-accent)}
+  .addbtn:active{transform:scale(.95)}
+  @media (min-width:760px){
+    .plist{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+
+  .empty{padding:36px 8px;text-align:center;color:var(--quiet);font-size:14.5px;line-height:1.6}
+  .empty .pill-btn{margin-top:16px}
+  .pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:14.5px;text-decoration:none;transition:transform .12s ease-out}
+  .pill-btn:active{transform:scale(.97)}
+  .pill-btn.ghost{background:var(--fill);color:var(--text)}
+
+  /* 검색 결과 헤더 */
+  .res-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 0 12px}
+  .res-head h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
+  .res-head span{font-size:12.5px;color:var(--quiet)}
+
+  /* 4단계 · 주문 체크리스트 */
+  .notice{display:flex;gap:10px;background:var(--fill);border-radius:var(--r-card);padding:14px 16px;margin:8px 0 16px;font-size:13.5px;line-height:1.55}
+  .notice .glyph{width:20px;height:20px;color:var(--accent);margin-top:1px}
+  .chk-prog{display:flex;align-items:center;gap:10px;margin:0 2px 14px;font-size:13.5px;color:var(--quiet)}
+  .chk-prog b{color:var(--text);font-weight:800}
+  .pbar{flex:1;height:6px;border-radius:999px;background:var(--fill);overflow:hidden}
+  .pbar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .2s ease-out}
+  .cklist{display:grid;gap:12px}
+  .ck{background:var(--surface);border-radius:var(--r-card);padding:12px 12px 14px 8px}
+  .ck-row{display:flex;align-items:flex-start;gap:2px}
+  .ck-row > .stmb{margin:0 6px 0 2px}
+  .cbox{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;transition:transform .12s ease-out}
+  .cbox:active{transform:scale(.92)}
+  .cbox .box{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--quiet);display:flex;align-items:center;justify-content:center;color:transparent;transition:background .15s ease-out,border-color .15s ease-out}
+  .cbox .glyph{width:16px;height:16px}
+  .cbox[aria-checked="true"] .box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .ck-main{flex:1;min-width:0;padding-top:2px}
+  .ck-name{font-size:15.5px;font-weight:700;line-height:1.36}
+  .ck.done .ck-name{color:var(--quiet)}
+  .ck-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:12.5px;color:var(--quiet);margin-top:3px}
+  .ck-meta .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+  .ck-meta .dot{color:var(--faint)}
+  .ck-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:2px}
+  .ck-price{font-size:15px;font-weight:800;white-space:nowrap}
+  .ck-del{min-height:36px;padding:0 10px;margin-top:4px;display:inline-flex;align-items:center;justify-content:center;gap:3px;border-radius:999px;background:var(--fill);color:var(--quiet);font-size:12px;font-weight:700;white-space:nowrap;transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out}
+  .ck-del:active{transform:scale(.95);background:var(--accent-soft);color:var(--accent)}
+  .ck-del .glyph{width:14px;height:14px}
+  .chk-clear{flex:none;min-height:34px;padding:0 11px;border-radius:999px;background:var(--fill);color:var(--quiet);font-size:12.5px;font-weight:700;white-space:nowrap;transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out}
+  .chk-clear:active:not([disabled]){transform:scale(.95)}
+  .chk-clear[disabled]{opacity:.45;cursor:default}
+  .chk-clear.active{background:var(--accent);color:var(--on-accent)}
+  .ck-act{margin:8px 2px 0 46px;display:flex;flex-direction:column;gap:6px}
+  .btn-store{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:14.5px;text-decoration:none;transition:transform .12s ease-out}
+  .btn-store .glyph{width:18px;height:18px}
+  .btn-store:active{transform:scale(.97)}
+  .btn-store.ghost{background:var(--fill);color:var(--text);font-weight:700}
+  .ck.done .btn-store{background:var(--fill);color:var(--quiet)}
+  .pending{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+  .pending p{font-size:13px;color:var(--quiet);line-height:1.5}
+  .pending .btn-store.ghost{min-height:44px;font-size:13.5px;padding:0 14px}
+  .ck-out{font-size:12.5px;color:var(--quiet)}
+
+  .chk-foot{margin-top:18px;padding:18px 18px 20px;background:var(--surface);border-radius:var(--r-card)}
+  .chk-foot.chk-foot-static{margin:0 16px calc(24px + env(safe-area-inset-bottom))}
+  .chk-foot-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .chk-foot-line span{font-size:13.5px;color:var(--quiet)}
+  .chk-foot-line b{font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .chk-foot-note{font-size:12.5px;color:var(--quiet);margin-top:6px;line-height:1.5}
+  .chk-foot .btn-store{margin-top:14px;width:100%}
+
+  /* ---------- 하단 고정 바 ---------- */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+  .bar[hidden]{display:none}
+  .bar-in{pointer-events:auto;max-width:896px;margin:0 auto;background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-bar);padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px}
+  .bar-info{flex:1;min-width:0}
+  .bar-count{font-size:12.5px;color:var(--quiet);line-height:1.3}
+  .bar-total{font-size:16.5px;font-weight:800;letter-spacing:-.015em;white-space:nowrap}
+  .bar-total .w{font-size:12.5px;font-weight:600;color:var(--quiet);margin-left:1px}
+  .bar-btn{flex:none;height:48px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14.5px;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;transition:transform .12s ease-out}
+  .bar-btn .glyph{width:18px;height:18px}
+  .bar-btn:active{transform:scale(.96)}
+  .bar-btn[disabled]{background:var(--fill);color:var(--faint)}
+  @media (max-width:360px){
+    .bar-btn{padding:0 12px;font-size:13.5px}
+  }
+
+  /* 3단계 · 전개도(파츠 피시) */
+  .sectabs{display:flex;gap:8px;overflow-x:auto;padding:0 2px 6px;margin:0 -2px;scrollbar-width:none;min-width:0}
+  .sectabs::-webkit-scrollbar{display:none}
+  .stab{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:var(--surface);border-radius:14px;padding:6px 12px 7px;text-align:left;transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out}
+  .stab:active{transform:scale(.97)}
+  .stab .st-en{font-family:"Barlow Condensed",Pretendard,system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--faint);line-height:1.2}
+  .stab .st-ko{font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;line-height:1.35}
+  .stab .st-n{font-size:11.5px;color:var(--quiet);font-weight:600;line-height:1.3}
+  .stab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+  .stab[aria-selected="true"] .st-en,.stab[aria-selected="true"] .st-n{color:var(--on-accent);opacity:.85}
+  .stab.alt{background:var(--fill)}
+  .stab.alt .st-ko{color:var(--text)}
+
+  .diagram{display:block;width:100%;background:#FFFFFF;border-radius:var(--r-card);padding:6px 6px 0;text-align:left;box-shadow:0 0 0 1px rgba(20,22,26,.06);overflow:hidden;transition:transform .12s ease-out}
+  .diagram:active{transform:scale(.99)}
+  /* 가로형 도면(1600×808) 비율에 맞춰 높이를 자연스럽게 잡고, 화면 높이의 28%를 넘지 않게만 제한 */
+  .diagram-img{position:relative;display:flex;align-items:center;justify-content:center;border-radius:var(--r-in);overflow:hidden;background:#FFFFFF;height:auto;max-height:28vh;max-height:28dvh}
+  .diagram-img img{display:block;width:100%;height:auto;max-height:28vh;max-height:28dvh;object-fit:contain}
+  /* 전개도 뷰: 도면 카드(섹션 탭 포함)는 화면 위에 상시 고정, 아래 부품 리스트만 올라간다 */
+  .fiche-dock{position:sticky;top:var(--hd);z-index:25;background:var(--bg);margin:0 -16px;padding:0 16px 8px}
+  .fiche-dock::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(to bottom,var(--bg),var(--bg0));pointer-events:none}
+  .fiche-body{min-width:0}
+  /* iOS Safari/WKWebView: 페이지 전체 바운스·스크롤 잠김을 막기 위해 전개도 뷰에서는 앱 셸을 화면 높이에 고정.
+     상단 헤더+도면 독은 flex-shrink:0으로 고정, 아래 .fiche-body만 독립 스크롤 컨테이너가 된다. */
+  html.is-fiche,body.is-fiche{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none}
+  body.is-fiche{min-height:0}
+  body.is-fiche .app{height:100%;display:flex;flex-direction:column;overflow:hidden}
+  body.is-fiche .top{position:static;flex-shrink:0}
+  body.is-fiche main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+  body.is-fiche .view-fiche{flex:1;min-height:0;display:flex;flex-direction:column}
+  body.is-fiche .fiche-dock{position:static;flex-shrink:0;padding-bottom:4px}
+  body.is-fiche .fiche-dock::after{display:none}
+  body.is-fiche .fiche-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+  /* 짧은 화면(SE급)에서는 고정 도면 영역을 줄여 아래 리스트가 한 장 이상 보이게 */
+  @media (max-height:740px){
+    .diagram-img{max-height:24vh;max-height:24dvh}
+    .diagram-img img{max-height:24vh;max-height:24dvh}
+  }
+  .diagram-cap{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 6px 6px;font-size:12px;color:#5C626D;line-height:1.35}
+  .diagram-cap .glyph{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+  .diagram-cap b{color:#14161A;font-weight:700;letter-spacing:.02em}
+  .diagram-cap span:last-child{flex:none;white-space:nowrap}
+
+  .fhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 2px 8px}
+  .fhead h2{font-size:16.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+  .fhead h2 b{font-weight:800}
+  .fhead .hint{font-size:12px;color:var(--quiet)}
+
+  .fpart{align-items:center;gap:10px;padding:10px 12px 10px 12px}
+  .fpart.has-thumb{gap:8px}
+  .fbrk .fb-bot > .stmb{width:52px;height:52px}
+  .fbrow.has-thumb .fb-side{flex-direction:column;align-items:flex-end;gap:4px}
+  .fref{flex:none;width:36px;height:36px;border-radius:11px;background:var(--fill);display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",Pretendard,system-ui,sans-serif;font-size:20px;font-weight:700;letter-spacing:.01em;color:var(--text);line-height:1}
+  .part.is-on .fref{background:var(--accent-soft);color:var(--accent)}
+  .fpart .part-main{padding:0}
+  .fpart .badges{margin-bottom:4px}
+  .fpart .badge{padding:2px 7px}
+  .fpart .pname{line-height:1.3}
+  .fpart .ppn{margin-top:2px}
+  .pen{font-size:11.5px;color:var(--faint);letter-spacing:.01em;margin-top:1px;line-height:1.3}
+  .view-fiche .plist{gap:8px}
+  .view-fiche .fxextra .plist{gap:8px}
+  .fvar{display:inline-block;font-size:10.5px;font-weight:700;color:var(--quiet);background:var(--fill);border-radius:6px;padding:1px 5px;margin-left:5px;vertical-align:1px;letter-spacing:.02em}
+
+  .fxextra{margin-top:20px}
+  .morebtn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:0 16px;border-radius:16px;background:var(--surface);font-size:14px;font-weight:700;margin-top:14px;text-align:left;transition:transform .12s ease-out}
+  .morebtn:active{transform:scale(.985)}
+  .morebtn .glyph{width:18px;height:18px;color:var(--faint);flex:none}
+  .morebtn.top{margin:0 0 12px;background:var(--fill)}
+  .fsrc{font-size:12px;color:var(--quiet);line-height:1.6;margin:14px 4px 0}
+
+  /* 도면 확대(라이트박스) */
+  .zoom{position:fixed;inset:0;z-index:100;background:#0B0C0F;display:flex;flex-direction:column}
+  .zoom-bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;color:#FFFFFF}
+  .zoom-title{flex:1;min-width:0;font-family:Pretendard,system-ui,sans-serif;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .zbtn{min-width:44px;height:44px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.16);color:#FFFFFF;font-family:Pretendard,system-ui,sans-serif;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:transform .12s ease-out}
+  .zbtn:active{transform:scale(.94)}
+  .zbtn[disabled]{opacity:.35}
+  .zbtn.close{background:#FFFFFF;color:#14161A;font-size:13.5px}
+  .zoom-lv{font-family:"Barlow Condensed",Pretendard,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:.03em;min-width:44px;text-align:center;color:rgba(255,255,255,.8)}
+  .zoom-stage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 10px calc(18px + env(safe-area-inset-bottom))}
+  .zoom-stage img{display:block;margin:0 auto;height:auto;max-width:none;background:#FFFFFF;border-radius:12px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* 와이드(900px~): 좌측 도면 고정 + 우측 리스트만 독립 스크롤하는 2단 뷰 */
+  @media (min-width:900px){
+    .view-fiche{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-rows:minmax(0,1fr);column-gap:24px;align-items:start}
+    body.is-fiche .view-fiche{display:grid;flex:1;min-height:0}
+    .fiche-dock{grid-column:1;grid-row:1;align-self:start;margin:0;padding:0;background:transparent}
+    .fiche-dock::after{display:none}
+    .fiche-body{grid-column:2;grid-row:1;align-self:stretch;min-height:0;overflow-y:auto}
+    .view-fiche .plist{grid-template-columns:minmax(0,1fr)}
+    .view-fiche .fhead{margin-top:2px}
+  }
+/* ---------- v3: 국내 판매 사양 연식 통합 ---------- */
+  .famnote{display:flex;gap:8px;background:var(--fill);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:12.5px;color:var(--quiet);line-height:1.5}
+  .famnote .glyph{width:17px;height:17px;color:var(--accent);margin-top:1px}
+  .famnote p{min-width:0}
+  .cstore{font-size:11.5px;color:var(--ok);font-weight:700;margin-top:2px;line-height:1.3}
+  .badge.yr{background:var(--fill-2);color:var(--text)}
+  .yrtag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--text);background:var(--fill-2);border-radius:6px;padding:1px 5px;letter-spacing:.01em}
+  .dbase{font-weight:700;color:#5C626D}
+  .fsecnote{font-size:12.5px;color:var(--quiet);background:var(--surface);border-radius:12px;padding:8px 12px;margin:0 2px 10px;line-height:1.5}
+  /* 도면 스프라이트(8×4 타일 시트) */
+  .diagram-img .sprite{display:block;width:min(100%, 56dvh);aspect-ratio:2 / 1;background-repeat:no-repeat;background-color:#fff;border-radius:var(--r-in)}
+  @media (max-height:740px){ .diagram-img .sprite{width:min(100%, 48dvh)} }
+  .zoomsprite{display:block;margin:0 auto;border-radius:12px;background-repeat:no-repeat;background-color:#fff}
+  .diagram-cap{align-items:flex-start}
+  .diagram-cap span:first-child{min-width:0;white-space:normal;line-height:1.4}
+  .diagram-cap span:last-child{padding-top:1px}
+  /* 세로형 도면(XMAX 512×680 타일) 전개도 독 높이·비율 */
+  .diagram.tall .diagram-img{height:36dvh;max-height:36dvh}
+  .diagram.tall .diagram-img .sprite{height:100%;width:auto;max-width:100%}
+  @media (max-height:740px){
+    .diagram.tall .diagram-img{height:30dvh;max-height:30dvh}
+  }
+  /* 카탈로그 REMARKS (색상 약호·대체 표기 등) */
+  .prem{display:inline-block;font-size:11px;font-weight:700;color:var(--quiet);background:var(--fill);border-radius:6px;padding:1px 6px;margin-top:3px;line-height:1.4;letter-spacing:.01em}
+  /* 전개도 카드: 연식·사양 배지 / 분기 카드 */
+  .fref{position:relative}
+  .fref.off{background:var(--fill-2)}
+  .fref .foff{font-size:11px;font-weight:800;line-height:0;vertical-align:super;margin-left:1px;color:var(--faint)}
+  .fbrk{align-items:flex-start}
+  .fbrk .fref{margin-top:1px}
+  .fbrk-main{min-width:0;flex:1}
+  .fbrk .pname{line-height:1.3}
+  .fbr-list{display:grid;gap:8px;margin-top:8px}
+  .fbrow{background:var(--fill);border-radius:14px;padding:9px 10px 10px 11px;transition:box-shadow .15s ease-out}
+  .fbrow.is-on{box-shadow:inset 0 0 0 2px var(--accent)}
+  .fb-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+  .fbrow .badge{padding:2px 7px}
+  .yrchip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--fill-2);color:var(--text);letter-spacing:.01em;line-height:1.35}
+  .fb-bot{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}
+  .fb-id{min-width:0;flex:1 1 110px}
+  .fb-id .ppn{margin-top:0}
+  .fbname{font-size:13px;font-weight:600;color:var(--text);margin-top:1px;line-height:1.35}
+  .fb-side{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+  .fb-side .pprice{font-size:15px}
+  .fb-side .addbtn{min-width:66px;padding:0 12px}
+  @media (min-width:760px){ .view-fiche .plist{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:359px){
+    .fb-side .pprice{font-size:14px}
+    .fb-side .addbtn{min-width:60px;padding:0 10px}
+    .addbtn{min-width:68px;padding:0 11px;font-size:14px}
+    .part{gap:8px;padding-left:12px;padding-right:10px}
+    .fpart{gap:8px;padding:10px}
+  }
+  /* 슈퍼커브 110: 스마트스토어 미등록 품목의 혼다코리아 공식 소비자가(참고가) */
+  .pwrap{display:flex;flex-direction:column;align-items:flex-end;gap:0;line-height:1.2}
+  .pkr{font-size:10.5px;font-weight:700;color:var(--quiet);white-space:nowrap}
+  .pprice.ref{font-weight:800;color:var(--text)}
+  .ck-price.ref{font-size:12.5px;color:var(--quiet);font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24"><path d="M5 12.6l4.6 4.6L19 6.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="M14.6 5.2L7.8 12l6.8 6.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9.4 5.2L16.2 12l-6.8 6.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="glyph-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="glyph-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.8v5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="glyph-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="glyph-droplet" viewBox="0 0 24 24"><path d="M12 3.4c-3.9 4.6-5.8 7.7-5.8 10.5a5.8 5.8 0 0011.6 0c0-2.8-1.9-5.9-5.8-10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-repeat" viewBox="0 0 24 24"><path d="M16.5 3.2l3.6 3.6-3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 11.2V9.6a2.8 2.8 0 012.8-2.8h13.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 20.8l-3.6-3.6 3.6-3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12.8v1.6a2.8 2.8 0 01-2.8 2.8H3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="glyph-flame" viewBox="0 0 24 24"><path d="M12.2 2.8c.8 3.9 5.2 5.6 5.2 10.2a5.4 5.4 0 01-10.8 0c0-2 .7-3.5 2-4.7.3 1.5 1 2.5 2.1 2.9-.4-3 .4-5.9 1.5-8.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="glyph-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="glyph-image" viewBox="0 0 24 24"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.4" cy="9.6" r="1.5" fill="currentColor"/><path d="M4 17l5-4.6 3.4 3 3-2.6L20 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-shopping-bag" viewBox="0 0 24 24"><path d="M5.6 8h12.8l1 12.2H4.6L5.6 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8V6.4a3 3 0 016 0V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="glyph-zoom" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.4 15.4l4.8 4.8M10.6 7.8v5.6M7.8 10.6h5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="glyph-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.6v5.9M12 14.5v5.9M3.6 12h5.9M14.5 12h5.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="glyph-handle" viewBox="0 0 24 24"><path d="M4 9.2h16M5.6 9.2v4.4M18.4 9.2v4.4M12 9.2v5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.4" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="glyph-bolt" viewBox="0 0 24 24"><path d="M13.2 2.8L5.4 13.2h5.2l-1 8 7.8-10.6h-5.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-bulb" viewBox="0 0 24 24"><path d="M9.2 18.2h5.6M10.2 21h3.6M12 3.2a6 6 0 00-3.6 10.8c.6.5 1 1.2 1 2v.2h5.2V16c0-.8.4-1.5 1-2A6 6 0 0012 3.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-seat" viewBox="0 0 24 24"><path d="M5 17.2v-3.8a2 2 0 012-2h10a2 2 0 012 2v3.8M4 17.2h16M7.2 11.4V8.2a2 2 0 012-2h5.6a2 2 0 012 2v3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-frame" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 5v14M16 5v14M4 12h16" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <div class="top-row">
+      <button class="back" id="backBtn" type="button" aria-label="뒤로 가기" hidden>
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+      </button>
+      <div class="titles">
+        <div class="crumb" id="crumb"></div>
+        <h1 class="top-title" id="topTitle">모토플랜트 파츠 파인더</h1>
+      </div>
+    </div>
+    <label class="search" id="searchBox">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
+             placeholder="품번·부품명 검색 (예: 22123, B74-E7620, 벨트)" aria-label="품번 또는 부품명 검색">
+      <button class="qclear" id="qClear" type="button" aria-label="검색어 지우기" hidden>
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </label>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<div class="chk-foot chk-foot-static" id="chkFootStatic" hidden>
+  <div class="chk-foot-line"><span id="chkFootLabel">선택한 부품 0개 · 합계</span><b id="chkFootSum">0원</b></div>
+  <p class="chk-foot-note" id="chkFootNote">배송비·할인은 스마트스토어 장바구니에서 최종 확인됩니다.</p>
+  <a class="btn-store" id="naverCartLink" href="https://shopping.naver.com/cart" target="_blank" rel="noopener">네이버 장바구니에서 주문하기 <svg class="glyph" aria-hidden="true"><use href="#glyph-arrow-right"></use></svg></a>
+</div>
+
+</div>
+
+<footer class="bar" id="bar" hidden>
+  <div class="bar-in" aria-live="polite">
+    <div class="bar-info">
+      <div class="bar-count">선택한 부품 <b id="barN">0</b>개</div>
+      <div class="bar-total">합계 <b id="barSum">0</b><span class="w">원</span></div>
+    </div>
+    <button class="bar-btn" id="barBtn" type="button">주문 체크리스트 보기
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+    </button>
+  </div>
+</footer>
+
+<div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="부품 전개도 확대">
+  <div class="zoom-bar">
+    <span class="zoom-title" id="zoomTitle">부품 전개도</span>
+    <button class="zbtn" id="zoomOut" type="button" aria-label="축소">−</button>
+    <span class="zoom-lv" id="zoomLv" aria-live="polite">100%</span>
+    <button class="zbtn" id="zoomIn" type="button" aria-label="확대">+</button>
+    <button class="zbtn close" id="zoomClose" type="button">닫기</button>
+  </div>
+  <div class="zoom-stage" id="zoomStage"><img id="zoomImg" alt=""><div id="zoomSprite" class="zoomsprite" role="img" aria-label="" hidden></div></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.FORZA_DATA;
+  var T = D.texts;
+  var FAM = {}, CAT = {}, SEC = {}, STORE = D.storeByPn || {};
+  D.families.forEach(function (f) { FAM[f.id] = f; });
+  D.cats.forEach(function (c) { CAT[c.id] = c; });
+  Object.keys(D.sections).forEach(function (k) { SEC[k] = D.sections[k]; });
+  var CAT_ORDER = {};
+  D.cats.forEach(function (c, i) { CAT_ORDER[c.id] = i; });
+
+  // ---- 기종(모델) 그룹: 첫 화면 대표 카드 → 세대/연식 선택 ----
+  function yearsTilde(s) { return String(s == null ? '' : s).replace(/[\u2013\u2014\u2212-]/g, '~'); }
+  var GROUPS = [
+    { id: 'forza', brand: 'HONDA', name: '포르자', en: 'FORZA', photo: 'assets/models/f350.jpg', photoAlt: '혼다 포르자(FORZA) 공식 스튜디오 컷', years: '2013~2023', gens: '3개 세대(350/300)', fams: ['f350', 'f300b', 'f300a'] },
+    { id: 'xmax', brand: 'YAMAHA', name: 'XMAX 300', en: '', photo: 'assets/models/xmax2.jpg', photoAlt: '야마하 XMAX 300 공식 스튜디오 컷', years: '2017~2026', gens: '2개 세대', fams: ['xmax2', 'xmax1'] },
+    { id: 'nmax', brand: 'YAMAHA', name: 'NMAX 125/155', en: '', narrow: true, photo: 'assets/models/nmax3.jpg', photoAlt: '야마하 NMAX 125/155 공식 스튜디오 컷', years: '2016~2026', gens: '4개 세대·모델', unit: '세대·모델', fams: ['n125g3', 'n125g2', 'n125g1', 'n155'] },
+    { id: 'supercub', brand: 'HONDA', name: '슈퍼커브 110', en: '', narrow: true, photo: 'assets/models/cub110_new.jpg', photoAlt: '혼다 슈퍼커브 110 공식 스튜디오 컷', years: '2014~2026', gens: '2개 세대', fams: ['sc110_old', 'sc110_new'] },
+    { id: 'pcx', brand: 'HONDA', name: 'PCX 125', en: '', narrow: true, photo: 'assets/models/pcx_g4.jpg', photoAlt: '혼다 PCX 125 공식 스튜디오 컷', years: '2010~2026', gens: '4개 세대', fams: ['pcx_g4', 'pcx_g3', 'pcx_g2', 'pcx_g1'] },
+    { id: 'vision', brand: 'HONDA', name: '비전 110', en: '', narrow: true, photo: 'assets/models/vision_g2.jpg', photoAlt: '혼다 비전 110 공식 스튜디오 컷', years: '2011~2024', gens: '2개 세대', fams: ['vv_g2', 'vv_g1'] },
+    { id: 'yzfr3', brand: 'YAMAHA', name: 'YZF-R3', en: '', narrow: true, photo: 'assets/models/r3.jpg', photoAlt: '야마하 YZF-R3 공식 스튜디오 컷', years: '2015~2026', gens: '3개 세대 · 11종', unit: '세대', lead: 'YSK 공식 등록 카탈로그는', fams: ['r3_g3', 'r3_g2', 'r3_g1'] },
+    { id: 'mt03', brand: 'YAMAHA', name: 'MT-03', en: '', narrow: true, photo: 'assets/models/mt03.jpg', photoAlt: '야마하 MT-03 공식 스튜디오 컷', years: '2016~2026', gens: '3개 세대 · 8종', unit: '세대', lead: 'YSK 공식 등록 카탈로그는', fams: ['mt03_g3', 'mt03_g2', 'mt03_g1'] }
+  ];
+  GROUPS.forEach(function (g) { g.fams = g.fams.filter(function (id) { return !!FAM[id]; }); });
+  D.families.forEach(function (f) {
+    var inGroup = false;
+    GROUPS.forEach(function (g) { if (g.fams.indexOf(f.id) >= 0) inGroup = true; });
+    if (!inGroup) GROUPS.push({ id: 'm_' + f.id, brand: f.brand || 'HONDA', name: f.name, en: f.gen || '', photo: f.photo, photoAlt: f.photoAlt, years: yearsTilde(f.yearsLong), gens: f.gen || '1개 세대', fams: [f.id], auto: true });
+  });
+  var GROUP_BY_ID = {}, GROUP_BY_FAM = {};
+  GROUPS.forEach(function (g) { GROUP_BY_ID[g.id] = g; g.fams.forEach(function (id) { GROUP_BY_FAM[id] = g; }); });
+
+  var CONS = D.consumables || [];
+  CONS.forEach(function (c) { c.isExtra = true; c.cat = SEC[c.attach[0]].c; });
+
+  // ---- 연식·사양 라벨 (build_forza_catalog.py label_for 와 같은 규칙) ----
+  function famLabel(f, idxs) {
+    var vds = f.variants;
+    var arr = idxs.slice().sort(function (a, b) { return a - b; });
+    if (!arr.length) return '';
+    if (arr.length === vds.length) return '전 연식·사양';
+    // 연식 구간(r = [시작, 끝])이 있는 기종(슈퍼커브 110): 선택 구간을 합쳐 표시
+    if (vds[arr[0]].r) {
+      var rs = arr.map(function (i) { return vds[i].r; }).sort(function (a, b) { return a[0] - b[0]; });
+      var mg = [];
+      rs.forEach(function (r) {
+        if (mg.length && r[0] <= mg[mg.length - 1][1] + 1) { if (r[1] > mg[mg.length - 1][1]) mg[mg.length - 1][1] = r[1]; }
+        else mg.push([r[0], r[1]]);
+      });
+      return mg.map(function (r) { return r[0] === r[1] ? String(r[0]) : r[0] + '~' + r[1]; }).join(', ');
+    }
+    var S = arr.map(function (i) { return vds[i]; });
+    var kinds = [];
+    S.forEach(function (v) { if (kinds.indexOf(v.k) < 0) kinds.push(v.k); });
+    var years = [];
+    S.forEach(function (v) { if (years.indexOf(v.y) < 0) years.push(v.y); });
+    years.sort(function (a, b) { return a - b; });
+    if (kinds.length === 1 && S.length > 1) {
+      if (years.length === S.length && years[years.length - 1] - years[0] === years.length - 1) {
+        var base = years[0] === years[years.length - 1] ? String(years[0]) : years[0] + '~' + years[years.length - 1];
+        return (base + (kinds[0] ? ' ' + kinds[0] : '')).trim();
+      }
+    }
+    if (S.length === 1) return S[0].short;
+    var tokens = [];
+    years.forEach(function (y) {
+      var ally = vds.filter(function (v) { return v.y === y; });
+      var mine = S.filter(function (v) { return v.y === y; });
+      if (mine.length === ally.length) tokens.push({ y: y, txt: String(y), full: true });
+      else {
+        var ks = [];
+        mine.forEach(function (v) { if (v.k && ks.indexOf(v.k) < 0) ks.push(v.k); });
+        tokens.push({ y: y, txt: y + (ks.length ? ' ' + ks.join('/') : ''), full: false });
+      }
+    });
+    var out = [], i = 0;
+    while (i < tokens.length) {
+      if (tokens[i].full) {
+        var j = i;
+        while (j + 1 < tokens.length && tokens[j + 1].full && tokens[j + 1].y === tokens[j].y + 1) j++;
+        out.push(j > i ? tokens[i].y + '~' + tokens[j].y : tokens[i].txt);
+        i = j + 1;
+      } else { out.push(tokens[i].txt); i++; }
+    }
+    return out.join(', ');
+  }
+
+  // ---- 품번 인덱스 (국내 16 variant 병합 데이터 전체) + 도면 밖 소모품 ----
+  var MSRP = D.msrpByPn || {};
+  var PN_INFO = {};
+  function addPn(pn, nameTid, enTid, famId, appIdxs, catId) {
+    var e = PN_INFO[pn];
+    if (!e) {
+      e = PN_INFO[pn] = { id: pn, pn: pn, name: T[nameTid], en: enTid >= 0 ? T[enTid] : '', byFam: {}, cat: catId };
+      if (STORE[pn]) { e.store = STORE[pn]; e.price = STORE[pn].price; }
+      if (MSRP[pn] != null) e.krw = MSRP[pn];
+    }
+    var cur = e.byFam[famId];
+    if (!cur) { e.byFam[famId] = appIdxs.slice(); return; }
+    appIdxs.forEach(function (i) { if (cur.indexOf(i) < 0) cur.push(i); });
+  }
+  D.families.forEach(function (f) {
+    f.sections.forEach(function (s) {
+      var catId = SEC[s.s].c;
+      s.items.forEach(function (it) {
+        if (it.b) {
+          it.b.forEach(function (b) { addPn(b.p, b.n, b.e, f.id, b.a, catId); });
+        } else {
+          addPn(it.p, it.n, it.e, f.id, it.a, catId);
+        }
+      });
+    });
+  });
+  var EXTRA_INFO = {};
+  CONS.forEach(function (c) { EXTRA_INFO[c.id] = c; });
+  function infoOf(id) { return PN_INFO[id] || EXTRA_INFO[id] || null; }
+
+  function famShort(id) { var f = FAM[id]; return f ? f.tag : id; }
+  function fitLabel(info) {
+    if (!info) return '';
+    if (info.isExtra) return info.fam.map(famShort).join(' · ');
+    var parts = [], allFull = true;
+    D.families.forEach(function (f) {
+      var idxs = info.byFam[f.id];
+      if (!idxs || !idxs.length) return;
+      if (idxs.length === f.variants.length) parts.push(f.tag + ' 전 연식');
+      else { allFull = false; parts.push(f.tag + ' ' + famLabel(f, idxs)); }
+    });
+    if (parts.length === D.families.length && allFull) return '전 연식·사양 공용';
+    return parts.join(' · ');
+  }
+
+  var TOTAL_SECTIONS = 0, TOTAL_VARIANTS = 0;
+  D.families.forEach(function (f) { TOTAL_SECTIONS += f.sections.length; TOTAL_VARIANTS += f.variants.length; });
+
+  // ---- localStorage: mf_pick:<id>, mf_done:<id> (품번별 1키, 기존 구조 유지) ----
+  var K_PICK = 'mf_pick:';
+  var K_DONE = 'mf_done:';
+  var picked = new Set();
+  var done = new Set();
+  var LEGACY_MULTI = { '91352-KM1-005/003': ['91352-KM1-003', '91352-KM1-005'] };
+
+  function loadState() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k) continue;
+        if (k.indexOf(K_PICK) === 0 && localStorage.getItem(k) === '1') {
+          var id = k.slice(K_PICK.length);
+          if (id.indexOf('fiche-') === 0) id = id.slice(6);
+          if (LEGACY_MULTI[id]) { LEGACY_MULTI[id].forEach(function (x) { picked.add(x); }); }
+          else picked.add(id);
+        }
+        if (k.indexOf(K_DONE) === 0 && localStorage.getItem(k) === '1') {
+          var id2 = k.slice(K_DONE.length);
+          if (id2.indexOf('fiche-') === 0) id2 = id2.slice(6);
+          if (LEGACY_MULTI[id2]) { LEGACY_MULTI[id2].forEach(function (x) { done.add(x); }); }
+          else done.add(id2);
+        }
+      }
+    } catch (e) {}
+  }
+  function setPick(id, on) {
+    if (on) { picked.add(id); try { localStorage.setItem(K_PICK + id, '1'); } catch (e) {} }
+    else { picked.delete(id); try { localStorage.removeItem(K_PICK + id); } catch (e) {} }
+  }
+  function setDone(id, on) {
+    if (on) { done.add(id); try { localStorage.setItem(K_DONE + id, '1'); } catch (e) {} }
+    else { done.delete(id); try { localStorage.removeItem(K_DONE + id); } catch (e) {} }
+  }
+
+  var state = { view: 'home', model: null, family: null, cat: null, section: null, prevView: 'home', q: '' };
+
+  // ----- 도우미 -----
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function escapeAttr(s) { return String(s).replace(/"/g, '&quot;'); }
+  function num(n) { return Number(n).toLocaleString('ko-KR'); }
+  function priceHtml(n, krw) {
+    if (n != null) return '<span class="pprice">' + num(n) + '<span class="w">원</span></span>';
+    if (krw != null) return '<span class="pwrap"><span class="pkr">공식 소비자가</span><span class="pprice ref">' + num(krw) + '<span class="w">원</span></span></span>';
+    return '<span class="pprice unknown">가격 미정</span>';
+  }
+  function icon(name, cls) {
+    return '<svg class="glyph' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#glyph-' + name + '"></use></svg>';
+  }
+  var SHEETS = D.sheets || {};
+  function spriteProps(im) {
+    var sh = SHEETS[im.src] || { w: im.w, h: im.h };
+    var px = sh.w > im.w ? (im.x / (sh.w - im.w) * 100) : 0;
+    var py = sh.h > im.h ? (im.y / (sh.h - im.h) * 100) : 0;
+    var sx = sh.w / im.w * 100;
+    return { px: px, py: py, sx: sx };
+  }
+  function spriteStyle(im) {
+    var sp = spriteProps(im);
+    return 'aspect-ratio:' + im.w + ' / ' + im.h + ';background-image:url(\'' + im.src + '\');background-size:' +
+      sp.sx.toFixed(5) + '% auto;background-position:' + sp.px.toFixed(5) + '% ' + sp.py.toFixed(5) + '%';
+  }
+  // 상품 대표 썸네일(스마트스토어 연결 + 카탈로그 상품 사진 미리보기): 112px 타일 스프라이트에서 좌표를 계산해 52×52로 표시
+  var STORE_THUMB = D.storeThumbSheet || null;
+  var STORE_THUMB_IDX = D.storeThumbs || {};
+  function storeThumbInfo(pn) {
+    if (!STORE_THUMB || STORE_THUMB_IDX[pn] == null) return null;
+    var t = STORE_THUMB_IDX[pn], per = STORE_THUMB.per || (STORE_THUMB.cols * STORE_THUMB.rows);
+    var si = Math.floor(t / per), k = t % per;
+    return { src: STORE_THUMB.sheets[si], x: (k % STORE_THUMB.cols) * STORE_THUMB.tile, y: Math.floor(k / STORE_THUMB.cols) * STORE_THUMB.tile, w: STORE_THUMB.tile, h: STORE_THUMB.tile };
+  }
+  function storeThumb(pn) {
+    var store = STORE[pn];
+    var im = storeThumbInfo(pn);
+    if (!store) {
+      if (!im) return '';
+      // 등록 예정(스마트스토어 미연결) 부품: 링크 없이 미리보기 썸네일만 표시
+      return '<span class="stmb no-link" aria-label="부품 이미지">' +
+        '<span class="stmb-art" role="img" aria-label="부품 이미지" style="' + spriteStyle(im) + '"></span></span>';
+    }
+    if (!im) return '';
+    return '<a class="stmb" href="' + escapeAttr(store.url) + '" target="_blank" rel="noopener" aria-label="' + esc((store.name || '상품') + ' 스마트스토어에서 보기') + '">' +
+      '<span class="stmb-art" role="img" aria-label="' + esc(store.name || '상품 이미지') + '" style="' + spriteStyle(im) + '"></span></a>';
+  }
+  function storeBadge(store) {
+    if (!store) return '<span class="badge wait">등록 예정</span>';
+    if (store.status === 'OUTOFSTOCK') return '<span class="badge out">품절</span>';
+    return '<span class="badge ok">구매 가능</span>';
+  }
+
+  // ----- 상단 -----
+  var el = {
+    top: document.getElementById('top'), title: document.getElementById('topTitle'), crumb: document.getElementById('crumb'),
+    back: document.getElementById('backBtn'), searchBox: document.getElementById('searchBox'),
+    q: document.getElementById('q'), qClear: document.getElementById('qClear'),
+    main: document.getElementById('main'), bar: document.getElementById('bar'),
+    barN: document.getElementById('barN'), barSum: document.getElementById('barSum'), barBtn: document.getElementById('barBtn'),
+    chkFoot: document.getElementById('chkFootStatic'), chkFootLabel: document.getElementById('chkFootLabel'),
+    chkFootSum: document.getElementById('chkFootSum'), chkFootNote: document.getElementById('chkFootNote')
+  };
+
+  function genLabel(f) { return f.name + (f.gen ? ' ' + f.gen : ''); }
+  function renderTop() {
+    var v = state.view;
+    el.top.classList.toggle('is-home', v === 'home');
+    el.searchBox.hidden = (v === 'check');
+    if (v === 'home') {
+      el.title.textContent = '모토플랜트 파츠 파인더';
+      el.crumb.textContent = '';
+      el.back.hidden = true;
+    } else if (v === 'gens') {
+      var g = GROUP_BY_ID[state.model];
+      el.crumb.textContent = '첫 화면 › 기종 연식 선택';
+      el.title.textContent = (g ? g.name : '기종') + ' 세대·연식 선택';
+      el.back.hidden = false;
+    } else if (v === 'cats') {
+      var f = FAM[state.family];
+      el.crumb.textContent = '기종 연식 선택 › ' + genLabel(f) + ' · ' + yearsTilde(f.yearsLong) + '년식';
+      el.title.textContent = '부품 분류';
+      el.back.hidden = false;
+    } else if (v === 'fiche' || v === 'parts') {
+      var ff = FAM[state.family];
+      var secs = secsFor(ff, state.cat);
+      var cs = ff.catStats[state.cat] || { sections: secs.length, pns: 0 };
+      el.crumb.textContent = '부품 분류 › ' + genLabel(ff) + ' · 도면 ' + secs.length + '장 · ' + num(cs.pns) + '품목';
+      el.title.textContent = CAT[state.cat].name;
+      el.back.hidden = false;
+    } else if (v === 'search') {
+      el.crumb.textContent = '검색';
+      el.title.textContent = '검색 결과';
+      el.back.hidden = false;
+    } else if (v === 'check') {
+      el.crumb.textContent = '주문 체크리스트';
+      el.title.textContent = '선택한 부품 ' + picked.size + '개';
+      el.back.hidden = false;
+    }
+  }
+
+  // ----- 공통 카드 (검색·체크리스트·전체 목록) -----
+  function partCard(info, prefixHtml) {
+    if (!info) return '';
+    var on = picked.has(info.id);
+    var pn = info.pn ? '<div class="ppn">' + esc(info.pn) + '</div>' : '';
+    var fit = prefixHtml || '';
+    return '' +
+      '<article class="part' + (on ? ' is-on' : '') + '" data-card="' + esc(info.id) + '">' +
+        storeThumb(info.pn || info.id) +
+        '<div class="part-main">' +
+          '<div class="badges">' + storeBadge(info.store) + '</div>' +
+          '<h3 class="pname">' + esc(info.name) + '</h3>' +
+          pn +
+          '<div class="pfit">' + fit + '적용 ' + esc(fitLabel(info)) + '</div>' +
+        '</div>' +
+        '<div class="part-side">' +
+          priceHtml(info.price, info.krw) +
+          '<button type="button" class="addbtn' + (on ? ' on' : '') + '" data-add="' + esc(info.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+            (on ? icon('check') + '담김' : '담기') +
+          '</button>' +
+        '</div>' +
+      '</article>';
+  }
+
+  // ----- 1단계: 기종 대표 카드 (2열 컴팩트 그리드, 클릭 → 세대/연식 선택) -----
+  function viewHome() {
+    var html = '<section class="view view-home">' +
+      '<p class="lead">내 포르자·XMAX·NMAX·슈퍼커브·PCX·비전 110·YZF-R3·MT-03에 맞는 순정 부품을 찾아보세요. <b class="nb">기종 → 세대·연식</b> 순으로 고르면 부품 분류가 열려요.</p>' +
+      '<div class="sec-head"><h2>기종을 선택하세요</h2><span class="hint">국내 판매 모델 위주로 담았어요</span></div>' +
+      '<div class="mgrid">';
+    GROUPS.forEach(function (g) {
+      var fullName = g.brand + ' · ' + g.name + (g.en ? ' (' + g.en + ')' : '');
+      html += '<button type="button" class="gcard" data-model="' + esc(g.id) + '" aria-label="' + esc(fullName + ' ' + g.years + ' · ' + g.gens + ' 고르기') + '">' +
+        '<span class="gcard-art"><img src="' + esc(g.photo) + '" alt="' + esc(g.photoAlt) + '" decoding="async"></span>' +
+        '<span class="gcard-body">' +
+          '<span class="gcard-brand">' + esc(g.brand) + '</span>' +
+          '<span class="gcard-namerow"><span class="gcard-name' + (g.narrow ? ' sm' : '') + '">' + esc(g.name) + (g.en ? ' <small>(' + esc(g.en) + ')</small>' : '') + '</span>' +
+            '<svg class="glyph gcard-go" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></span>' +
+          '<span class="gcard-meta"><b>' + esc(g.years) + '</b><span>' + esc(g.gens) + '</span></span>' +
+        '</span>' +
+      '</button>';
+    });
+    html += '</div>' +
+      '<p class="home-note">포르자·XMAX·NMAX·슈퍼커브·PCX·비전 110·YZF-R3·MT-03 ' + TOTAL_VARIANTS + '개 연식·사양을 담았어요(NMAX 2016년식 1종과 YZF-R3·MT-03의 YSK 등록 카탈로그는 일부 해외 사양 포함 — 세대 안내에 국가 구분). 품번을 알고 있다면 위 검색창에 품번을 바로 입력해 보세요.<br>혼다·야마하 순정 부품 카탈로그를 ' + GROUPS.length + '개 기종·' + D.cats.length + '개 분류로 합쳐, 지금 판매하거나 등록 준비 중인 부품만 골라 도면 ' + TOTAL_SECTIONS + '장·품번 ' + num(Object.keys(PN_INFO).length) + '종을 담았어요. 표시 가격은 스마트스토어 판매가이고, 아직 스마트스토어에 등록되지 않은 부품은 혼다코리아 공식 소비자가를 참고가로 함께 보여 드려요. 실제 결제·배송비는 스마트스토어에서 최종 확인됩니다.</p>' +
+      (D.photoCredit ? '<p class="home-note" style="margin-top:6px;font-size:11.5px;color:var(--faint)">' + esc(D.photoCredit) + '</p>' : '') +
+      '</section>';
+    return html;
+  }
+
+  // ----- 1단계-2: 기종의 세대/연식 선택 -----
+  function viewGens() {
+    var g = GROUP_BY_ID[state.model];
+    if (!g) return viewHome();
+    var unit = g.unit || '세대';
+    var fullName = g.brand + ' · ' + g.name + (g.en ? ' (' + g.en + ')' : '');
+    var html = '<section class="view view-gens">' +
+      '<p class="lead"><b>' + esc(fullName) + '</b> ' + (g.lead || '국내 판매 모델은') + ' <span class="nb">' + g.fams.length + '개 ' + esc(unit) + '로</span> 나뉘어요. 내 차의 세대·연식을 고르면 부품 분류가 열려요.</p>' +
+      '<div class="sec-head"><h2>세대·연식을 선택하세요</h2><span class="hint">' + g.fams.length + '개 ' + esc(unit) + '</span></div>' +
+      '<div class="ylist">';
+    g.fams.forEach(function (id) {
+      var f = FAM[id];
+      var years = yearsTilde(f.years);
+      html += '<button type="button" class="ycard" data-family="' + esc(f.id) + '" aria-label="' + esc(genLabel(f) + ' ' + years + ' 부품 보기') + '">' +
+        '<span class="ycard-art"><img src="' + esc(f.photo) + '" alt="' + esc(f.photoAlt) + '" decoding="async"></span>' +
+        '<span class="ycard-body">' +
+          '<span class="ycard-titlerow"><span class="ycard-name">' + esc(f.name) + '</span>' +
+            (f.gen ? '<span class="genchip">' + esc(f.gen) + '</span>' : '') + '</span>' +
+          '<span class="ycard-years">' + esc(years) + '</span>' +
+          '<span class="ycard-meta"><span>' + esc(f.cc + ' ' + f.code) + ' · 사양 ' + f.variants.length + '개</span><span>도면 ' + f.stats.sections + '장 · 스마트스토어 ' + f.stats.storeAvailable + '종</span></span>' +
+        '</span>' +
+        '<svg class="glyph ycard-go" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>' +
+      '</button>';
+    });
+    html += '</div>' +
+      '<p class="home-note">연식마다 품번이 다르면 도면 안에서 연식·사양 배지로 나눠 보여 드려요. 연식을 모르겠다면 년식과 모델코드(NSS350·CZD300·GPD125·GPD155·NBC110·WW125·NSC110·YZF320·MTN320 등)를 참고해 고르세요.' +
+      (g.id === 'nmax' ? ' NMAX 155는 2022~2024년식(GPD155-A)과 2025~2026년식(GPD155D-A)이 한 카드에 있어요.' : '') +
+      (g.id === 'supercub' ? ' 슈퍼커브 110은 2014~2017년식(구형)이 각진 헤드라이트·앞 드럼 브레이크·스포크 휠, 2018년식부터(신형)는 원형 LED 헤드라이트·앞 디스크 브레이크·캐스트 휠이에요. 2026년식은 스포크 휠 트림과 CBS 사양이 추가됐어요.' : '') +
+      (g.id === 'pcx' ? ' PCX 125는 1세대 2010~2014년식(WW125EX2A~E), 2세대 2015~2018년식(WW125F~J), 3세대 2018~2020년식(WW125J~L), 4세대 2021~2026년식(WW125M~ · WW125AS · WW125AT)이에요. 2018년식 WW125J는 2세대·3세대 카탈로그에 함께 나오고, 2025년식부터는 앞뒤 디스크 ABS·새 LED 헤드라이트로 바뀌었어요. 2026년식 WW125AT 변경 부품은 4세대 안에서 2026년식으로 나눠 표시했어요.' : '') +
+      (g.id === 'vision' ? ' 비전 110은 1세대 2011~2019년식(NSC110WHB~NSC110WHG)과 2세대 2021~2024년식(NSC110M·N·P)으로 나뉘어요. 2012년식은 2011년식과, 2017~2019년식은 2016년식과 부품 구성이 같고, 2024년식은 2023년식과 같아서 같은 연식 구간으로 묶었어요. 2021년식은 혼다코리아 공식 카탈로그 PDF(13K2CM01) 기준이고, 2세대 2023년식에는 실린더 헤드·스로틀 바디·ECU·머플러 등이 일부 바뀌었어요.' : '') +
+      (g.id === 'yzfr3' ? ' YZF-R3는 1세대 2015~2018년식, 2세대 2019~2024년식, 3세대 2026년식이에요. YSK에 등록된 11종 카탈로그를 모두 담았어요(2021년식 카탈로그 없음). 2018년식은 BR5A(모델라벨 SOUTH KOREA 포함)와 BR54(호주·뉴질랜드 전용) 두 사양으로 나뉘어 연식 배지에 생산코드를 표시했어요.' : '') +
+      (g.id === 'mt03' ? ' MT-03은 1세대 2016~2019년식, 2세대 2020~2024년식, 3세대 2026년식이에요. YSK에 등록된 8종 카탈로그를 모두 담았어요(2021년식·2023년식 카탈로그 없음). 3세대는 YSK 목록에 2026년식(BRGR)으로 올라 있지만 실물 카탈로그는 2025년 코드(BRGG)예요.' : '') + '</p>' +
+      '</section>';
+    return html;
+  }
+
+  // ----- 공통: 기종의 카테고리별 섹션 -----
+  function secsFor(f, catId) {
+    return f.sections.filter(function (s) { return SEC[s.s].c === catId; });
+  }
+  function consumablesFor(secId, famId) {
+    return CONS.filter(function (c) { return c.attach.indexOf(secId) >= 0 && c.fam.indexOf(famId) >= 0; });
+  }
+
+  // ----- 2단계: 대분류 카드 12개 -----
+  function viewCats() {
+    var f = FAM[state.family];
+    var catLead = f.catLead || (f.variants.length > 1 ? '국내 판매 ' + f.variants.length + '개 연식·사양을 하나로 통합했어요.' : '국내 판매 카탈로그 한 권을 그대로 담았어요.');
+    var html = '<section class="view view-cats">' +
+      '<p class="lead"><b>' + esc(genLabel(f) + ' ' + yearsTilde(f.yearsLong) + '년식') + '</b> ' + catLead + ' 분류를 누르면 통합 전개도와 품번 리스트가 바로 열려요.</p>' +
+      (f.note ? '<div class="famnote">' + icon('info') + '<p>' + esc(f.note) + '</p></div>' : '') +
+      '<div class="catgrid">';
+    D.cats.forEach(function (c) {
+      var csecs = secsFor(f, c.id);
+      if (!csecs.length) return;
+      var st = f.catStats[c.id] || { sections: 0, pns: 0, store: 0 };
+      var firstSec = csecs.length ? csecs[0] : null;
+      var firstMeta = firstSec ? (SEC[firstSec.s] || { k: c.name }) : { k: c.name };
+      var thumbHtml = firstSec && firstSec.img
+        ? '<span class="ccard-thumb">' + diagramMedia(firstSec, f, firstMeta) + '</span>'
+        : icon(c.icon || 'settings');
+      html += '<button type="button" class="ccard" data-cat="' + c.id + '">' +
+        thumbHtml +
+        '<span class="cname">' + esc(c.name) + '</span>' +
+        '<span class="cdesc">' + esc(c.desc) + '</span>' +
+        '<span class="ccount"><b>' + num(st.pns) + '</b>품목 · 도면 <b>' + st.sections + '</b>장</span>' +
+        (st.store ? '<span class="cstore">스마트스토어 ' + st.store + '종</span>' : '') +
+      '</button>';
+    });
+    html += '</div></section>';
+    return html;
+  }
+
+  // ----- 3단계: 전개도(파츠 피시) 뷰 -----
+  function ficheCard(it, sec, f) {
+    var covN = sec.cov ? sec.cov.length : f.variants.length;
+    if (it.b) return branchCard(it, sec, f);
+    var pn = it.p, st = STORE[pn] || null, on = picked.has(pn);
+    var name = T[it.n], en = it.e >= 0 ? T[it.e] : '';
+    var chip = (it.a.length < covN) ? '<span class="badge yr" title="적용 연식·사양">' + esc(famLabel(f, it.a)) + '</span>' : '';
+    var th = storeThumb(pn);
+    return '' +
+      '<article class="part fpart' + (on ? ' is-on' : '') + (th ? ' has-thumb' : '') + '" data-card="' + esc(pn) + '" data-ref="' + esc(it.r) + '">' +
+        '<span class="fref' + (it.x ? ' off' : '') + '" aria-label="도면 번호 ' + esc(it.r) + '">' + esc(it.r) + (it.x ? '<span class="foff">*</span>' : '') + '</span>' +
+        th +
+        '<div class="part-main">' +
+          '<div class="badges">' + storeBadge(st) + chip + '</div>' +
+          '<h3 class="pname">' + esc(name) + '</h3>' +
+          '<div class="ppn">' + esc(pn) + '</div>' +
+          (en && en !== name ? '<div class="pen">' + esc(en) + '</div>' : '') +
+          (it.m != null && it.m >= 0 ? '<div class="prem">비고 · ' + esc(T[it.m]) + '</div>' : '') +
+        '</div>' +
+        '<div class="part-side">' +
+          priceHtml(st ? st.price : null, MSRP[pn]) +
+          '<button type="button" class="addbtn' + (on ? ' on' : '') + '" data-add="' + esc(pn) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+            (on ? icon('check') + '담김' : '담기') +
+          '</button>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function branchCard(it, sec, f) {
+    var hName = T[it.n], hEn = it.e >= 0 ? T[it.e] : '';
+    var html = '<article class="part fpart fbrk" data-branch="' + esc(it.r) + '" data-ref="' + esc(it.r) + '">' +
+      '<span class="fref' + (it.x ? ' off' : '') + '" aria-label="도면 번호 ' + esc(it.r) + '">' + esc(it.r) + (it.x ? '<span class="foff">*</span>' : '') + '</span>' +
+      '<div class="fbrk-main">' +
+        '<h3 class="pname">' + esc(hName) + '</h3>' +
+        (hEn && hEn !== hName ? '<div class="pen">' + esc(hEn) + '</div>' : '') +
+        '<div class="fbr-list">';
+    it.b.forEach(function (b) {
+      var pn = b.p, st = STORE[pn] || null, on = picked.has(pn);
+      var bn = T[b.n], be = b.e >= 0 ? T[b.e] : '';
+      var bth = storeThumb(pn);
+      html += '<div class="fbrow' + (on ? ' is-on' : '') + (bth ? ' has-thumb' : '') + '" data-card="' + esc(pn) + '">' +
+        '<div class="fb-top"><span class="yrchip">' + esc(b.l) + '</span>' + storeBadge(st) + '</div>' +
+        '<div class="fb-bot">' +
+          bth +
+          '<div class="fb-id">' +
+            '<div class="ppn">' + esc(pn) + '</div>' +
+            (bn && bn !== hName ? '<div class="fbname">' + esc(bn) + '</div>' : '') +
+            (be && be !== bn && be !== hEn ? '<div class="pen">' + esc(be) + '</div>' : '') +
+            (b.m != null && b.m >= 0 ? '<div class="prem">비고 · ' + esc(T[b.m]) + '</div>' : '') +
+          '</div>' +
+          '<div class="fb-side">' +
+            priceHtml(st ? st.price : null, MSRP[pn]) +
+            '<button type="button" class="addbtn' + (on ? ' on' : '') + '" data-add="' + esc(pn) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+              (on ? icon('check') + '담김' : '담기') +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div></div></article>';
+    return html;
+  }
+
+  function diagramMedia(sec, fam, meta) {
+    var brandKo = fam.brand === 'YAMAHA' ? '야마하' : '혼다';
+    var alt = brandKo + ' ' + fam.name + ' ' + meta.k + ' 순정 부품 전개도 (' + meta.n + ')';
+    var im = sec.img;
+    if (!im || im.t === 'f') {
+      return '<img src="' + esc(im ? im.src : '') + '" alt="' + esc(alt) + '" decoding="async">';
+    }
+    return '<span class="sprite" role="img" aria-label="' + esc(alt) + '" style="' + spriteStyle(im) + '"></span>';
+  }
+
+  function viewFiche() {
+    var f = FAM[state.family];
+    var secs = secsFor(f, state.cat);
+    if (!secs.length) return viewCats();
+    var sec = null;
+    for (var i = 0; i < secs.length; i++) { if (secs[i].s === state.section) { sec = secs[i]; break; } }
+    if (!sec) { sec = secs[0]; state.section = sec.s; }
+    var meta = SEC[sec.s];
+    var cat = CAT[state.cat];
+    var catPns = (f.catStats[state.cat] || { pns: sec.pnCount }).pns;
+    var extras = consumablesFor(sec.s, f.id);
+    var yamahaCount = (f.id === 'n125g1') ? '국내 정식 판매 4개 연식·사양과 YSK 배포 호주·뉴질랜드 사양 1종' : ('국내 정식 판매 ' + f.variants.length + '개 연식·사양');
+    var fsrc = f.fsrc || (f.brand === 'YAMAHA'
+      ? '도면과 품번은 야마하 순정 부품 카탈로그(한국모터트레이딩 YSK 부품정보)의 ' + yamahaCount + '을 기종별로 통합한 것입니다. 도면과 번호의 기준 연식은 도면 캡션에 적었고, 같은 도면 번호에서 연식별 품번이 다르면 카드 안에 나눠 표시했어요. 각 품번을 따로 담을 수 있습니다. 도면에는 있지만 스마트스토어에 아직 등록되지 않은 부품은 ‘등록 예정’으로 표시되며, 담아 두면 주문 체크리스트에서 함께 확인할 수 있습니다.<br>표시 가격은 스마트스토어 판매가입니다. 도면 수량(Q\'TY)과 비고(REMARKS)는 카탈로그 원문을 그대로 옮겼습니다.'
+      : '도면과 품번은 혼다 순정 부품 카탈로그(bike-parts-honda.com)의 국내 판매 16개 연식·사양을 기종별로 통합한 것입니다. 도면과 번호의 기준 연식은 도면 캡션에 적었고, 같은 도면 번호에서 연식·사양별 품번이 다르면 카드 안에 나눠 표시했어요. 각 품번을 따로 담을 수 있습니다. 도면에는 있지만 스마트스토어에 아직 등록되지 않은 부품은 ‘등록 예정’으로 표시되며, 담아 두면 주문 체크리스트에서 함께 확인할 수 있습니다.<br>표시 가격은 스마트스토어 판매가이며, 일부 포르자 350 도면은 고해상도 도면(agmoto.com.au)을 사용합니다. 해외 전용 사양은 포함하지 않았습니다.');
+    var html = '<section class="view view-fiche">' +
+      '<div class="fiche-dock" id="ficheDock">' +
+      '<div class="sectabs" role="tablist" aria-label="전개도 섹션 선택">';
+    secs.forEach(function (s) {
+      var sel = s.s === sec.s;
+      var sm = SEC[s.s];
+      html += '<button type="button" role="tab" class="stab" data-section="' + esc(s.s) + '" aria-selected="' + (sel ? 'true' : 'false') + '">' +
+        '<span class="st-en">' + esc(sm.n) + '</span>' +
+        '<span class="st-ko">' + esc(sm.k) + '</span>' +
+        '<span class="st-n">' + s.pnCount + '종</span></button>';
+    });
+    html += '</div>' +
+      '<button type="button" class="diagram' + (sec.img && sec.img.h > sec.img.w ? ' tall' : '') + '" data-zoom="' + esc(sec.s) + '" aria-label="' + esc(meta.k) + ' 부품 전개도 크게 보기">' +
+        '<span class="diagram-img">' + diagramMedia(sec, f, meta) + '</span>' +
+        '<span class="diagram-cap"><span><b>' + esc(meta.n) + '</b> · ' + esc(sec.code) + ' · <span class="dbase">' + esc(sec.base) + ' 도면 기준</span></span><span>' + icon('zoom') + '탭해서 크게 보기</span></span>' +
+      '</button>' +
+      '</div>' +
+      '<div class="fiche-body">' +
+      (sec.note ? '<p class="fsecnote">' + esc(sec.note) + '</p>' : '') +
+      '<div class="fhead"><h2>도면 번호순 부품 <b>' + sec.pnCount + '</b>종</h2><span class="hint">' + (sec.off ? '번호 옆 *는 다른 연식 도면 번호' : '도면의 번호와 하나씩 이어져요') + '</span></div>' +
+      '<div class="plist">';
+    sec.items.forEach(function (it) { html += ficheCard(it, sec, f); });
+    html += '</div>';
+    if (extras.length) {
+      html += '<div class="fxextra"><div class="sec-head"><h2>도면 밖 정비 소모품</h2><span class="hint">분해·조립할 때 함께 쓰는</span></div><div class="plist">';
+      extras.forEach(function (c) {
+        html += partCard(c, '<span class="pcat">' + esc(c.note || '정비 소모품') + '</span> · ');
+      });
+      html += '</div></div>';
+    }
+    html += '<button type="button" class="morebtn" data-allparts="1"><span>' + esc(cat.name) + ' 전체 품목 ' + num(catPns) + '종 목록으로 보기</span>' + icon('chevron-right') + '</button>' +
+      '<p class="fsrc">' + fsrc + '</p>' +
+      '</div>' +
+      '</section>';
+    return html;
+  }
+
+  // ----- 분류 전체 목록 (중복 품번은 첫 등장만) -----
+  function viewParts() {
+    var f = FAM[state.family];
+    var secs = secsFor(f, state.cat);
+    var st = f.catStats[state.cat] || { sections: secs.length, pns: 0 };
+    var html = '<section class="view view-parts">';
+    if (secs.length) {
+      html += '<button type="button" class="morebtn top" data-openfiche="' + esc(secs[0].s) + '">' +
+        '<span>순정 전개도(도면)로 번호 보고 찾기 · 도면 ' + secs.length + '장</span>' + icon('chevron-right') + '</button>';
+    }
+    html += '<div class="plist">';
+    var seenPn = {};
+    secs.forEach(function (s) {
+      var sm = SEC[s.s];
+      s.items.forEach(function (it) {
+        if (it.b) {
+          it.b.forEach(function (b) {
+            if (seenPn[b.p]) return;
+            seenPn[b.p] = 1;
+            var info = PN_INFO[b.p];
+            if (!info) return;
+            html += partCard(info, '<span class="pcat">' + esc(sm.k) + '</span> · <span class="yrtag">' + esc(b.l) + '</span> · ');
+          });
+        } else {
+          if (seenPn[it.p]) return;
+          seenPn[it.p] = 1;
+          var info2 = PN_INFO[it.p];
+          if (!info2) return;
+          html += partCard(info2, '<span class="pcat">' + esc(sm.k) + '</span> · ');
+        }
+      });
+    });
+    html += '</div>' +
+      '<p class="fsrc">' + esc(f.name + ' ' + f.yearsLong + '년식') + ' ' + (f.brand === 'YAMAHA' ? 'YSK 등록 카탈로그' : '국내 판매 사양') + '의 ' + esc(CAT[state.cat].name) + ' 품목 ' + num(st.pns) + '종을 한 목록으로 모았어요. 같은 품번이 여러 도면에 나오면 처음 나온 자리에만 표시합니다.</p>' +
+      '</section>';
+    return html;
+  }
+
+  // ----- 검색 -----
+  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\s\-_.·/]/g, ''); }
+  function searchParts(q) {
+    var nq = norm(q);
+    if (!nq) return [];
+    var out = [];
+    for (var pn in PN_INFO) {
+      var e = PN_INFO[pn];
+      var pnn = norm(pn);
+      if (pnn.indexOf(nq) >= 0 || norm(e.name).indexOf(nq) >= 0 || norm(e.en).indexOf(nq) >= 0) out.push(e);
+    }
+    out.sort(function (a, b) {
+      var ap = norm(a.pn).indexOf(nq) === 0 ? 0 : 1, bp = norm(b.pn).indexOf(nq) === 0 ? 0 : 1;
+      if (ap !== bp) return ap - bp;
+      var an = norm(a.name).indexOf(nq) === 0 ? 0 : 1, bn = norm(b.name).indexOf(nq) === 0 ? 0 : 1;
+      if (an !== bn) return an - bn;
+      return a.pn < b.pn ? -1 : 1;
+    });
+    return out;
+  }
+
+  function viewSearch() {
+    var all = searchParts(state.q);
+    var LIMIT = 120;
+    var list = all.slice(0, LIMIT);
+    var html = '<section class="view view-search">' +
+      '<div class="res-head"><h2>“' + esc(state.q.trim()) + '” 검색 결과</h2><span>' + all.length + '개</span></div>';
+    if (!all.length) {
+      html += '<div class="empty">일치하는 부품을 찾지 못했어요.<br>품번 일부(예: 22123)나 부품명(예: 벨트, 패드)으로 다시 검색해 보세요.<br>' +
+        '<button type="button" class="pill-btn ghost" id="clearSearch">검색어 지우기</button></div>';
+    } else {
+      html += '<div class="plist">';
+      list.forEach(function (p) { html += partCard(p); });
+      html += '</div>';
+      if (all.length > LIMIT) html += '<p class="fsrc">상위 ' + LIMIT + '개만 표시했어요. 검색어를 더 구체적으로 입력해 보세요.</p>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  // ----- 주문 체크리스트 -----
+  function checkItem(info) {
+    var isDone = done.has(info.id);
+    var store = info.store;
+    var act = '';
+    if (store && store.status === 'OUTOFSTOCK') {
+      act = '<div class="ck-act"><div class="pending">' +
+        '<a class="btn-store ghost" href="' + escapeAttr(store.url) + '" target="_blank" rel="noopener">스마트스토어 상품 보기 ' + icon('arrow-right') + '</a>' +
+        '<p class="ck-out">현재 품절된 상품입니다. 재입고 여부는 스마트스토어 상품 페이지에서 확인해 주세요.</p>' +
+        '</div></div>';
+    } else if (store) {
+      act = '<div class="ck-act">' +
+        '<a class="btn-store" href="' + escapeAttr(store.url) + '" target="_blank" rel="noopener">스마트스토어 장바구니 담기 ' + icon('arrow-right') + '</a>' +
+      '</div>';
+    } else {
+      act = '';
+    }
+    return '' +
+      '<article class="ck' + (isDone ? ' done' : '') + '" data-ck="' + esc(info.id) + '">' +
+        '<div class="ck-row">' +
+          '<button type="button" class="cbox" role="checkbox" aria-checked="' + (isDone ? 'true' : 'false') + '" aria-label="' + esc(info.name) + ' 담기 완료" data-done="' + esc(info.id) + '">' +
+            '<span class="box">' + icon('check') + '</span>' +
+          '</button>' +
+          storeThumb(info.pn || info.id) +
+          '<div class="ck-main">' +
+            '<div class="ck-name">' + esc(info.name) + '</div>' +
+            '<div class="ck-meta">' + (info.pn ? '<span class="mono">' + esc(info.pn) + '</span><span class="dot">·</span>' : '') +
+              '<span>' + esc(fitLabel(info)) + '</span>' +
+              (isDone ? '<span class="dot">·</span><span style="color:var(--ok);font-weight:700">담기 완료</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="ck-side">' +
+            '<div class="ck-price' + ((info.price == null && info.krw != null) ? ' ref' : '') + '">' + (info.price != null ? num(info.price) + '원' : (info.krw != null ? '공식 ' + num(info.krw) + '원' : '가격 미정')) + '</div>' +
+            '<button type="button" class="ck-del" data-del="' + esc(info.id) + '" aria-label="' + esc(info.name) + ' 삭제">' + icon('x') + '<span>삭제</span></button>' +
+          '</div>' +
+        '</div>' +
+        act +
+      '</article>';
+  }
+
+  function viewCheck() {
+    var ids = Array.from(picked);
+    if (!ids.length) {
+      return '<section class="view view-check">' +
+        '<div class="empty">아직 선택한 부품이 없습니다.<br>부품을 둘러보고 ‘담기’를 눌러 보세요.<br>' +
+        '<button type="button" class="pill-btn" id="goParts">부품 보러 가기</button></div></section>';
+    }
+    var items = ids.map(infoOf).filter(Boolean);
+    items.sort(function (a, b) {
+      var as = (a.store && a.store.status !== 'OUTOFSTOCK') ? 0 : (a.store ? 1 : 2);
+      var bs = (b.store && b.store.status !== 'OUTOFSTOCK') ? 0 : (b.store ? 1 : 2);
+      if (as !== bs) return as - bs;
+      var ac = CAT_ORDER[a.cat] == null ? 99 : CAT_ORDER[a.cat];
+      var bc = CAT_ORDER[b.cat] == null ? 99 : CAT_ORDER[b.cat];
+      if (ac !== bc) return ac - bc;
+      return a.name.localeCompare(b.name, 'ko');
+    });
+    var total = 0;
+    items.forEach(function (p) { total += (p.price || 0); });
+    var hasRef = items.some(function (p) { return p.price == null && p.krw != null; });
+    var doneCnt = items.filter(function (p) { return done.has(p.id); }).length;
+    var pct = items.length ? Math.round(doneCnt / items.length * 100) : 0;
+
+    var html = '<section class="view view-check">' +
+      '<div class="notice">' + icon('info') +
+        '<p>각 부품의 ‘스마트스토어 장바구니 담기’를 누르면 새 탭에서 스마트스토어 상품 페이지가 열립니다. 네이버 로그인 상태에서 상품 페이지의 장바구니에 담은 뒤, 아래 버튼으로 네이버 장바구니에서 한 번에 결제하세요. 여러 부품을 한 번에 묶음배송 결제할 수 있습니다.</p>' +
+      '</div>' +
+      '<div class="chk-prog"><span><b>' + doneCnt + '</b> / ' + items.length + ' 담기 완료</span>' +
+        '<span class="pbar"><i style="width:' + pct + '%"></i></span>' +
+        '<button type="button" class="chk-clear' + (doneCnt > 0 ? ' active' : '') + '" id="clearSelectedBtn"' + (doneCnt === 0 ? ' disabled' : '') + '>선택 삭제' + (doneCnt > 0 ? ' (' + doneCnt + ')' : '') + '</button></div>' +
+      '<div class="cklist">';
+    items.forEach(function (p) { html += checkItem(p); });
+    html += '</div></section>';
+    if (el.chkFootLabel) el.chkFootLabel.textContent = '선택한 부품 ' + items.length + '개 · 합계';
+    if (el.chkFootSum) el.chkFootSum.textContent = num(total) + '원';
+    if (el.chkFootNote) el.chkFootNote.textContent = '배송비·할인은 스마트스토어 장바구니에서 최종 확인됩니다.' + (hasRef ? ' ‘공식 소비자가’는 혼다코리아 기준 참고가이며 합계에 포함되지 않아요.' : '');
+    return html;
+  }
+
+  // ----- 렌더 -----
+  function setCondensed(on) {
+    document.documentElement.classList.toggle('is-condensed', on);
+    document.body.classList.toggle('is-condensed', on);
+  }
+  function onFicheScroll() {
+    var fb = el.main.querySelector('.fiche-body');
+    if (!fb) return;
+    var y = fb.scrollTop;
+    var condensed = document.body.classList.contains('is-condensed');
+    if (!condensed && y > 36) setCondensed(true);
+    else if (condensed && y < 10) setCondensed(false);
+  }
+  function renderMain() {
+    var v = state.view;
+    var isFiche = (v === 'fiche');
+    document.documentElement.classList.toggle('is-fiche', isFiche);
+    document.body.classList.toggle('is-fiche', isFiche);
+    setCondensed(false);
+    if (v === 'home') el.main.innerHTML = viewHome();
+    else if (v === 'gens') el.main.innerHTML = viewGens();
+    else if (v === 'cats') el.main.innerHTML = viewCats();
+    else if (v === 'parts') el.main.innerHTML = viewParts();
+    else if (v === 'fiche') el.main.innerHTML = viewFiche();
+    else if (v === 'search') el.main.innerHTML = viewSearch();
+    else if (v === 'check') el.main.innerHTML = viewCheck();
+    el.main.classList.toggle('no-bar', v === 'check');
+    if (el.chkFoot) el.chkFoot.hidden = !(v === 'check' && picked.size > 0);
+    if (isFiche) {
+      var fb = el.main.querySelector('.fiche-body');
+      if (fb) {
+        setCondensed(fb.scrollTop > 36);
+        fb.addEventListener('scroll', onFicheScroll, { passive: true });
+      }
+    }
+    updateBar();
+  }
+
+  function pickedTotal() {
+    var t = 0;
+    picked.forEach(function (id) { var p = infoOf(id); if (p && p.price) t += p.price; });
+    return t;
+  }
+  function updateBar() {
+    var v = state.view;
+    var show = (v !== 'check') && (picked.size > 0 || (v !== 'home' && v !== 'gens'));
+    el.bar.hidden = !show;
+    if (!show) return;
+    el.barN.textContent = picked.size;
+    el.barSum.textContent = num(pickedTotal());
+    el.barBtn.disabled = picked.size === 0;
+    el.barBtn.setAttribute('aria-disabled', picked.size === 0 ? 'true' : 'false');
+  }
+
+  function syncAdd() {
+    var nodes = document.querySelectorAll('[data-add]');
+    for (var i = 0; i < nodes.length; i++) {
+      var b = nodes[i], id = b.getAttribute('data-add'), on = picked.has(id);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = on ? icon('check') + '담김' : '담기';
+      var card = b.closest('.fbrow') || b.closest('.part');
+      if (card) card.classList.toggle('is-on', on);
+    }
+  }
+
+  function renderAll(scrollTop) {
+    renderTop();
+    syncTopH();
+    renderMain();
+    if (scrollTop) window.scrollTo(0, 0);
+  }
+  function syncTopH() {
+    var h = Math.ceil(el.top.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--hd', h + 'px');
+  }
+
+  // ----- 이동 -----
+  function goHome() { state.view = 'home'; state.model = null; state.family = null; state.cat = null; state.section = null; renderAll(true); }
+  function goGens(modelId) {
+    if (!GROUP_BY_ID[modelId]) return;
+    state.model = modelId; state.family = null; state.cat = null; state.section = null; state.view = 'gens'; renderAll(true);
+  }
+  function goCats(famId) {
+    state.family = famId;
+    state.model = GROUP_BY_FAM[famId] ? GROUP_BY_FAM[famId].id : state.model;
+    state.cat = null; state.section = null; state.view = 'cats'; renderAll(true);
+  }
+  function goFiche(catId, sectionId) {
+    state.cat = catId;
+    var secs = secsFor(FAM[state.family], catId);
+    var found = false;
+    secs.forEach(function (s) { if (s.s === sectionId) found = true; });
+    state.section = found ? sectionId : (secs[0] ? secs[0].s : null);
+    state.view = 'fiche';
+    renderAll(true);
+  }
+  function goParts() { if (!state.cat) return; state.view = 'parts'; renderAll(true); }
+  function goCheck() {
+    if (state.view !== 'check') state.prevView = state.view;
+    state.view = 'check';
+    renderAll(true);
+  }
+  function goBack() {
+    var v = state.view;
+    if (v === 'search') { clearSearch(); return; }
+    if (v === 'check') {
+      state.view = (state.prevView && state.prevView !== 'check') ? state.prevView : (state.cat ? 'fiche' : (state.family ? 'cats' : (state.model ? 'gens' : 'home')));
+      renderAll(true); return;
+    }
+    if (v === 'fiche' || v === 'parts') { state.cat = null; state.section = null; state.view = 'cats'; renderAll(true); return; }
+    if (v === 'cats') {
+      var gm = (state.family && GROUP_BY_FAM[state.family]) ? GROUP_BY_FAM[state.family].id : state.model;
+      state.family = null; state.cat = null; state.section = null;
+      if (gm && GROUP_BY_ID[gm]) { state.model = gm; state.view = 'gens'; } else { state.model = null; state.view = 'home'; }
+      renderAll(true); return;
+    }
+    if (v === 'gens') { goHome(); return; }
+  }
+  function clearSearch() {
+    el.q.value = '';
+    el.qClear.hidden = true;
+    if (state.view === 'search') { state.view = state.prevView || 'home'; renderAll(false); }
+  }
+
+  // ----- 이벤트 -----
+  function clearSelectedPicked() {
+    var targets = Array.from(done).filter(function (id) { return picked.has(id); });
+    if (!targets.length) return;
+    targets.forEach(function (id) { setPick(id, false); setDone(id, false); });
+    renderTop(); renderMain();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-model],[data-family],[data-cat],[data-section],[data-allparts],[data-openfiche],[data-zoom],[data-add],[data-done],[data-del],#backBtn,#barBtn,#clearSearch,#goParts,#clearSelectedBtn') : null;
+    if (!t) return;
+
+    if (t.id === 'backBtn') { goBack(); return; }
+    if (t.id === 'barBtn') { if (picked.size) goCheck(); return; }
+    if (t.id === 'clearSearch') { clearSearch(); return; }
+    if (t.id === 'goParts') { if (state.family) goCats(state.family); else goHome(); return; }
+    if (t.id === 'clearSelectedBtn') { clearSelectedPicked(); return; }
+
+    var dm = t.getAttribute('data-model');
+    if (dm) { goGens(dm); return; }
+    var df = t.getAttribute('data-family');
+    if (df) { goCats(df); return; }
+    var dc = t.getAttribute('data-cat');
+    if (dc) {
+      var csecs = secsFor(FAM[state.family], dc);
+      if (csecs.length) goFiche(dc, csecs[0].s); else { state.cat = dc; goParts(); }
+      return;
+    }
+    var dsec = t.getAttribute('data-section');
+    if (dsec) { goFiche(state.cat, dsec); return; }
+    if (t.getAttribute('data-allparts') != null) { goParts(); return; }
+    var dof = t.getAttribute('data-openfiche');
+    if (dof) { goFiche(state.cat, dof); return; }
+    var dz = t.getAttribute('data-zoom');
+    if (dz) { openZoom(dz); return; }
+    var da = t.getAttribute('data-add');
+    if (da) { setPick(da, !picked.has(da)); syncAdd(); updateBar(); return; }
+    var dd = t.getAttribute('data-done');
+    if (dd) { setDone(dd, !done.has(dd)); renderMain(); return; }
+    var dl = t.getAttribute('data-del');
+    if (dl) { setPick(dl, false); setDone(dl, false); renderTop(); renderMain(); return; }
+  });
+
+  el.q.addEventListener('input', function () {
+    var v = el.q.value;
+    el.qClear.hidden = !v.length;
+    if (state.view === 'check') return;
+    if (v.trim()) {
+      if (state.view !== 'search') state.prevView = state.view;
+      state.view = 'search';
+      state.q = v;
+      renderTop(); renderMain();
+    } else if (state.view === 'search') {
+      state.q = '';
+      state.view = state.prevView || 'home';
+      renderTop(); renderMain();
+    }
+  });
+  el.qClear.addEventListener('click', function () {
+    el.q.value = ''; el.qClear.hidden = true;
+    state.q = '';
+    if (state.view === 'search') { state.view = state.prevView || 'home'; renderTop(); renderMain(); }
+    el.q.focus();
+  });
+
+  // ----- 도면 확대(라이트박스) -----
+  var zoomEl = document.getElementById('zoom'), zoomTitle = document.getElementById('zoomTitle'),
+      zoomImg = document.getElementById('zoomImg'), zoomSprite = document.getElementById('zoomSprite'), zoomStage = document.getElementById('zoomStage'),
+      zoomLv = document.getElementById('zoomLv'), zoomInBtn = document.getElementById('zoomIn'),
+      zoomOutBtn = document.getElementById('zoomOut'), zoomCloseBtn = document.getElementById('zoomClose');
+  var ZOOM_STEPS = [1, 1.5, 2.1, 2.8, 3.4];
+  var zoomState = { z: 1, sec: null, scrollY: 0, img: null };
+  function zoomActive() { return (zoomState.img && zoomState.img.t === 'f') ? zoomImg : zoomSprite; }
+  function applyZoom() {
+    var base = Math.max(200, zoomStage.clientWidth - 20);
+    var w = Math.round(base * zoomState.z);
+    var isFile = zoomState.img && zoomState.img.t === 'f';
+    zoomImg.hidden = !isFile;
+    zoomSprite.hidden = !!isFile;
+    if (isFile) zoomImg.style.width = w + 'px';
+    else zoomSprite.style.width = w + 'px';
+    zoomLv.textContent = Math.round(zoomState.z * 100) + '%';
+    zoomOutBtn.disabled = zoomState.z <= 1;
+    zoomInBtn.disabled = zoomState.z >= ZOOM_STEPS[ZOOM_STEPS.length - 1];
+  }
+  function setZoom(nz) {
+    var st = zoomStage;
+    var act = zoomActive();
+    var iw = act.clientWidth || 1, ih = act.clientHeight || 1;
+    var cx = (st.scrollLeft + st.clientWidth / 2) / iw;
+    var cy = (st.scrollTop + st.clientHeight / 2) / ih;
+    zoomState.z = Math.max(1, Math.min(ZOOM_STEPS[ZOOM_STEPS.length - 1], nz));
+    applyZoom();
+    st.scrollLeft = Math.max(0, cx * act.clientWidth - st.clientWidth / 2);
+    st.scrollTop = Math.max(0, cy * act.clientHeight - st.clientHeight / 2);
+  }
+  function openZoom(secId) {
+    if (!state.family || !state.cat) return;
+    var secs = secsFor(FAM[state.family], state.cat);
+    var entry = null;
+    for (var i = 0; i < secs.length; i++) if (secs[i].s === secId) entry = secs[i];
+    var meta = SEC[secId];
+    if (!entry || !meta) return;
+    zoomState.sec = secId; zoomState.z = 1; zoomState.img = entry.img;
+    zoomState.scrollY = window.scrollY || 0;
+    zoomTitle.textContent = meta.k + ' 전개도 (' + entry.base + ' 도면)';
+    var alt = meta.k + ' 부품 전개도 확대';
+    if (entry.img.t === 'f') {
+      zoomImg.src = entry.img.src;
+      zoomImg.alt = alt;
+      zoomSprite.style.backgroundImage = '';
+    } else {
+      var sp = spriteProps(entry.img);
+      zoomSprite.style.backgroundImage = 'url("' + entry.img.src + '")';
+      zoomSprite.style.backgroundSize = sp.sx.toFixed(5) + '% auto';
+      zoomSprite.style.backgroundPosition = sp.px.toFixed(5) + '% ' + sp.py.toFixed(5) + '%';
+      zoomSprite.style.aspectRatio = entry.img.w + ' / ' + entry.img.h;
+      zoomSprite.setAttribute('aria-label', alt);
+    }
+    zoomEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+    zoomStage.scrollLeft = 0; zoomStage.scrollTop = 0;
+    applyZoom();
+  }
+  function closeZoom() {
+    if (zoomEl.hidden) return;
+    zoomEl.hidden = true;
+    document.body.style.overflow = '';
+    window.scrollTo(0, zoomState.scrollY);
+  }
+  zoomCloseBtn.addEventListener('click', closeZoom);
+  zoomInBtn.addEventListener('click', function () {
+    for (var i = 0; i < ZOOM_STEPS.length; i++) { if (ZOOM_STEPS[i] > zoomState.z + 0.01) { setZoom(ZOOM_STEPS[i]); return; } }
+  });
+  zoomOutBtn.addEventListener('click', function () {
+    for (var i = ZOOM_STEPS.length - 1; i >= 0; i--) { if (ZOOM_STEPS[i] < zoomState.z - 0.01) { setZoom(ZOOM_STEPS[i]); return; } }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeZoom(); });
+  window.addEventListener('resize', function () { if (!zoomEl.hidden) applyZoom(); });
+  window.addEventListener('resize', syncTopH);
+  window.addEventListener('orientationchange', syncTopH);
+  if (window.ResizeObserver) { try { new ResizeObserver(syncTopH).observe(el.top); } catch (e) {} }
+
+  loadState();
+  renderAll(false);
+  window.__forza = {
+    state: state, picked: picked, done: done, DATA: D, PN_INFO: PN_INFO, GROUPS: GROUPS, GROUP_BY_FAM: GROUP_BY_FAM,
+    goHome: goHome, goGens: goGens, goCats: goCats, goFiche: goFiche, goParts: goParts, goCheck: goCheck,
+    openZoom: openZoom, closeZoom: closeZoom, searchParts: searchParts, famLabel: famLabel, fitLabel: fitLabel
+  };
+})();
+</script>
+</body>
+</html>
