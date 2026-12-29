@@ -1,9 +1,10 @@
 # 모토플랜트 파츠 파인더
 
-혼다·야마하 8개 기종(23개 세대)의 순정 부품을 **기종 → 세대/연식 → 분류 → 도면(부품 전개도) → 품목** 순으로 찾아, **스마트스토어 상품 페이지로 바로 장바구니 담기**까지 이어 주는 정적 웹페이지입니다.
+혼다·야마하 8개 기종(23개 세대)의 순정 부품과 타이어 규격을 **기종 → 세대/연식 → 분류 → 도면(부품 전개도) → 품목** 순으로 찾아, **스마트스토어 상품 페이지로 바로 장바구니 담기**까지 이어 주는 정적 웹페이지입니다.
 
-- 배포 주소: https://motoplantmanager-cloud.github.io/Parts-finder/ (저장소: https://github.com/motoplantmanager-cloud/Parts-finder)
+- 배포 주소: https://parts.motoissue.shop/ (저장소: https://github.com/motoplantmanager-cloud/Parts-finder)
 - 811개 품번 → 스마트스토어 상품 링크 (`data.js`의 `storeByPn`)
+- `타이어` 탭 v2: 23개 세대 순정 규격 + 스마트스토어 판매 타이어 29종 매칭 (`tires.js`의 `FORZA_TIRES`)
 - 외부 서버·API 없이 정적 파일만으로 동작합니다 (GitHub Pages 그대로 배포 가능)
 
 ## 구성
@@ -12,6 +13,8 @@
 | --- | --- |
 | `index.html` | 화면·스타일·스크립트 전부 (단일 파일) |
 | `data.js` | 부품 카탈로그 데이터 (`window.FORZA_DATA`) |
+| `tires.js` | 타이어 탭 데이터 — 세대별 순정 규격·판매 타이어 매칭 (`window.FORZA_TIRES`) |
+| `CNAME` | GitHub Pages 커스텀 도메인 (`parts.motoissue.shop`) |
 | `assets/models/` | 기종 대표 실사 사진 8종 |
 | `assets/sprites/` | 도면 스프라이트·스마트스토어 상품 썸네일 스프라이트 |
 | `assets/fiche/` | 포르자 350 도면 이미지 |

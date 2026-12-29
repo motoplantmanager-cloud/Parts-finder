@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="모토플랜트 파츠 파인더 — 혼다·야마하 8개 기종 23개 세대의 순정 부품을 도면·품번으로 찾아 스마트스토어 장바구니로 바로 담는 부품 카탈로그">
+<meta name="description" content="모토플랜트 파츠 파인더 — 혼다·야마하 8개 기종 23개 세대의 순정 부품과 타이어 규격을 찾아 스마트스토어 장바구니로 바로 담는 부품 카탈로그">
 <meta property="og:type" content="website">
-<meta property="og:title" content="모토플랜트 파츠 파인더">
-<meta property="og:description" content="혼다·야마하 8개 기종 23개 세대의 순정 부품을 도면·품번으로 찾아 스마트스토어 장바구니로 바로 담으세요.">
+<meta property="og:title" content="순정 부품 쉽게 구매하기">
+<meta property="og:description" content="혼다·야마하 8개 기종 23개 세대의 순정 부품과 타이어 규격을 도면·품번으로 찾아 스마트스토어 장바구니로 바로 담으세요.">
 <meta name="twitter:card" content="summary">
 <title>순정 부품 쉽게 구매하기</title>
 <style>
@@ -33,6 +33,24 @@
     --ok-soft:rgba(17,107,56,.11);
     --wdone:#116B38;
     --bg0:rgba(244,244,241,0);
+    /* 타이어 앞(FRONT)=코랄 레드 / 뒤(REAR)=블루 — 다크·라이트 모두 명도 대비 4.5:1 이상 */
+    --front:#C62820;          /* 앞 솔리드 배경 · 흰 글자 5.64:1 */
+    --front-on:#FFFFFF;
+    --front-chip:#B01D16;     /* 흰 배지 타일 위 앞 글자 6.92:1 */
+    --front-ink:#B01D16;      /* 밝은 바탕 위 앞 글자 6.28:1 */
+    --front-soft:rgba(198,40,32,.10);
+    --rear:#066FA8;           /* 뒤 솔리드 배경 · 흰 글자 5.46:1 */
+    --rear-on:#FFFFFF;
+    --rear-chip:#045A8A;      /* 흰 배지 타일 위 뒤 글자 7.41:1 */
+    --rear-ink:#045A8A;       /* 밝은 바탕 위 뒤 글자 6.72:1 */
+    --rear-soft:rgba(6,111,168,.10);
+    /* 순정(정사이즈)=딥 그린 / 광폭=앰버 — 흰 글자 6.6:1 · 5.02:1 */
+    --stock-bg:#116B38;
+    --stock-on:#FFFFFF;
+    --wide-bg:#B45309;
+    --wide-on:#FFFFFF;
+    --wide-ink:#8A3F00;
+    --wide-soft:rgba(180,83,9,.10);
     --hd:112px; /* 상단 .top 높이 — 스크립트가 실측해 덮어쓴다 */
     --shadow-bar:0 -8px 28px rgba(20,22,26,.12);
     --r-card:20px;
@@ -54,6 +72,22 @@
       --ok:#5ED28D;
       --ok-soft:rgba(94,210,141,.14);
       --bg0:rgba(15,17,20,0);
+      /* 다크: 밝은 솔리드 + 어두운 글자 (앞 #FF6B5E 위 #1B0907 = 6.9:1 · 뒤 #2FA4E7 위 #0B1418 = 6.73:1) */
+      --front:#FF6B5E;
+      --front-on:#1B0907;
+      --front-ink:#FF7F73;
+      --front-soft:rgba(255,107,94,.16);
+      --rear:#2FA4E7;
+      --rear-on:#0B1418;
+      --rear-ink:#4FB4EE;
+      --rear-soft:rgba(47,164,231,.16);
+      /* 다크: 순정 #5ED28D 위 #06210F = 8.99:1 · 광폭 #FFC24B 위 #1F1500 = 11.21:1 */
+      --stock-bg:#5ED28D;
+      --stock-on:#06210F;
+      --wide-bg:#FFC24B;
+      --wide-on:#1F1500;
+      --wide-ink:#FFC96B;
+      --wide-soft:rgba(255,194,75,.14);
       --shadow-bar:0 -8px 28px rgba(0,0,0,.55);
     }
   }
@@ -438,6 +472,83 @@
   .pkr{font-size:10.5px;font-weight:700;color:var(--quiet);white-space:nowrap}
   .pprice.ref{font-weight:800;color:var(--text)}
   .ck-price.ref{font-size:12.5px;color:var(--quiet);font-weight:700}
+
+  /* ---------- v4: 타이어 탭 ---------- */
+  .vtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--fill);border-radius:999px;padding:4px;margin:0 0 16px}
+  .vtab{min-height:44px;border-radius:999px;font-size:14.5px;font-weight:800;letter-spacing:-.01em;color:var(--quiet);display:flex;align-items:center;justify-content:center;transition:background .15s ease-out,color .15s ease-out,transform .12s ease-out}
+  .vtab:active{transform:scale(.97)}
+  .vtab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+  /* 앞(FRONT)=코랄 레드 · 뒤(REAR)=블루: 위치별 색 변수는 컨테이너가 상속시킨다 */
+  .tpick-front,.tgroup-front{--pos-bg:var(--front);--pos-on:var(--front-on);--pos-chip:var(--front-chip);--pos-ink:var(--front-ink);--pos-soft:var(--front-soft)}
+  .tpick-rear,.tgroup-rear{--pos-bg:var(--rear);--pos-on:var(--rear-on);--pos-chip:var(--rear-chip);--pos-ink:var(--rear-ink);--pos-soft:var(--rear-soft)}
+  .tlead-front{color:var(--front-ink);font-weight:800}
+  .tlead-rear{color:var(--rear-ink);font-weight:800}
+  /* 상단 앞/뒤 전환 카드 (2열 카드형 세그먼트) */
+  .tpickhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
+  .tpickhint{font-size:12.5px;font-weight:700;color:var(--quiet)}
+  .tallbtn{flex:none;min-height:36px;padding:0 13px;border-radius:999px;background:var(--surface);color:var(--text);font-size:12.5px;font-weight:800;box-shadow:inset 0 0 0 1.5px var(--line);transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out}
+  .tallbtn:active{transform:scale(.95)}
+  .tallbtn[aria-pressed="true"]{background:var(--text);color:var(--bg);box-shadow:none}
+  .tpicks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 18px}
+  .tpick{display:flex;flex-direction:column;align-items:stretch;gap:1px;text-align:left;min-width:0;min-height:98px;padding:10px 11px 11px;border-radius:18px;background:var(--pos-bg);color:var(--pos-on);transition:transform .12s ease-out,background .15s ease-out,box-shadow .15s ease-out,color .15s ease-out}
+  .tpick:active{transform:scale(.97)}
+  .tpicks.is-filtered .tpick[aria-pressed="false"]{background:var(--surface);color:var(--pos-ink);box-shadow:inset 0 0 0 2px var(--pos-bg)}
+  .tpick-top{display:flex;align-items:center;gap:6px;min-width:0}
+  .tpick-pos{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:#FFFFFF;color:var(--pos-chip);font-size:16px;font-weight:900;line-height:1;letter-spacing:-.02em}
+  .tpicks.is-filtered .tpick[aria-pressed="false"] .tpick-pos{background:var(--pos-bg);color:var(--pos-on)}
+  .tpick-k{font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .tpick-size{font-family:"Barlow Condensed",Pretendard,system-ui,sans-serif;font-size:clamp(20px,6.5vw,28px);font-weight:800;letter-spacing:.01em;line-height:1.08;margin-top:3px;white-space:nowrap}
+  .tpick-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;min-height:20px}
+  .tpick-n{font-size:12.5px;font-weight:800;white-space:nowrap}
+  .tpick-now{display:none;flex:none;align-items:center;gap:2px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:#FFFFFF;color:var(--pos-chip);line-height:1.3;white-space:nowrap}
+  .tpick-now .glyph{width:12px;height:12px}
+  .tpick[aria-pressed="true"] .tpick-now{display:inline-flex}
+  @media (max-width:359px){ .tpick{padding:9px 10px 10px} .tpick-k{font-size:13px} }
+  .tgroup{margin:0 0 22px}
+  /* 섹션 헤더: 앞은 코랄 레드 솔리드, 뒤는 블루 솔리드 */
+  .tspec{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;background:var(--pos-bg);color:var(--pos-on);border-radius:var(--r-card);padding:12px 16px 12px 12px;margin:0 0 10px}
+  .tspec-pos{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:#FFFFFF;color:var(--pos-chip);font-size:21px;font-weight:900;line-height:1;letter-spacing:-.02em}
+  .tspec-main{flex:1 1 120px;min-width:0}
+  .tspec-label{font-size:13.5px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+  .tspec-size{font-family:"Barlow Condensed",Pretendard,system-ui,sans-serif;font-size:clamp(22px,7vw,31px);font-weight:800;letter-spacing:.02em;line-height:1.05;margin-top:1px;white-space:nowrap}
+  .tspec-count{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin-left:auto;font-size:12.5px;font-weight:800;line-height:1.3;text-align:right}
+  .tspec-count .tcnt{white-space:nowrap}
+  .tspec-count .tcnt-wide{background:#FFFFFF;color:#8A3F00;border-radius:999px;padding:1px 8px;margin-top:2px;line-height:1.35}
+  @media (max-width:359px){ .tspec{gap:6px 9px;padding:10px 12px 10px 10px} .tspec-pos{width:42px;height:42px;font-size:19px} .tspec-count{font-size:11.5px} .tspec-count .tcnt-wide{padding:1px 6px} }
+  .tcards{display:grid;gap:8px}
+  .tcard{background:var(--surface);border-radius:var(--r-card);padding:13px 14px 13px 16px}
+  .tcard-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .tposbadge{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:8px;background:var(--pos-bg);color:var(--pos-on);font-size:13px;font-weight:900;line-height:1.25;letter-spacing:.02em}
+  /* 순정(정사이즈) / 광폭 배지 — 고대비 솔리드 */
+  .tsizebadge{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:8px;font-size:12.5px;font-weight:900;line-height:1.25;letter-spacing:.01em;white-space:nowrap}
+  .tsizebadge.stock{background:var(--stock-bg);color:var(--stock-on)}
+  .tsizebadge.wide{background:var(--wide-bg);color:var(--wide-on)}
+  .twhead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:14px 2px 8px}
+  .twhead-t{font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+  .twhead-t b{font-weight:800}
+  .twhead-note{font-size:12px;font-weight:700;color:var(--wide-ink);line-height:1.35}
+  .twide-note{display:inline-block;font-size:12px;font-weight:700;color:var(--wide-ink);background:var(--wide-soft);border-radius:8px;padding:3px 8px;margin-top:6px;line-height:1.4;letter-spacing:-.01em}
+  .tcard-head .badge{margin-left:auto}
+  .tbrand{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 8px;line-height:1.35;background:var(--fill-2);color:var(--text);letter-spacing:.01em}
+  .tname{font-size:15.5px;font-weight:700;letter-spacing:-.01em;line-height:1.36}
+  .topt{font-size:12.5px;color:var(--quiet);margin-top:4px;line-height:1.4}
+  .toptk{display:inline-block;font-size:10.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 5px;margin-right:4px;vertical-align:1px}
+  .tcard-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;margin-top:10px}
+  .tprice-box{min-width:0}
+  .tprice-line{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .tprice-line .pprice{font-size:17px}
+  .twas{font-size:11.5px;color:var(--faint);font-weight:600;text-decoration:line-through}
+  .tsub{font-size:11.5px;color:var(--quiet);margin-top:1px;line-height:1.4}
+  .tlink{flex:none;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap;transition:transform .12s ease-out}
+  .tlink .glyph{width:17px;height:17px}
+  .tlink:active{transform:scale(.97)}
+  .tcard.is-out .tlink{background:var(--fill);color:var(--text);font-weight:700}
+  .tout-note{font-size:12px;color:var(--quiet);margin-top:7px;line-height:1.45}
+  .tcard.tempty{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tempty-msg{font-size:13.5px;color:var(--quiet);line-height:1.45}
+  @media (min-width:760px){
+    .tcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
 </style>
 </head>
 <body>
@@ -525,10 +636,12 @@
 </div>
 
 <script src="data.js"></script>
+<script src="tires.js"></script>
 <script>
 (function () {
   'use strict';
   var D = window.FORZA_DATA;
+  var TIRES = window.FORZA_TIRES || null;
   var T = D.texts;
   var FAM = {}, CAT = {}, SEC = {}, STORE = D.storeByPn || {};
   D.families.forEach(function (f) { FAM[f.id] = f; });
@@ -697,7 +810,7 @@
     else { done.delete(id); try { localStorage.removeItem(K_DONE + id); } catch (e) {} }
   }
 
-  var state = { view: 'home', model: null, family: null, cat: null, section: null, prevView: 'home', q: '' };
+  var state = { view: 'home', model: null, family: null, cat: null, section: null, prevView: 'home', q: '', tpos: 'all' };
 
   // ----- 도우미 -----
   function esc(s) {
@@ -786,6 +899,11 @@
       el.crumb.textContent = '기종 연식 선택 › ' + genLabel(f) + ' · ' + yearsTilde(f.yearsLong) + '년식';
       el.title.textContent = '부품 분류';
       el.back.hidden = false;
+    } else if (v === 'tire') {
+      var ft = FAM[state.family];
+      el.crumb.textContent = '기종 연식 선택 › ' + genLabel(ft) + ' · ' + yearsTilde(ft.yearsLong) + '년식';
+      el.title.textContent = '타이어';
+      el.back.hidden = false;
     } else if (v === 'fiche' || v === 'parts') {
       var ff = FAM[state.family];
       var secs = secsFor(ff, state.cat);
@@ -831,7 +949,7 @@
   // ----- 1단계: 기종 대표 카드 (2열 컴팩트 그리드, 클릭 → 세대/연식 선택) -----
   function viewHome() {
     var html = '<section class="view view-home">' +
-      '<p class="lead">내 포르자·XMAX·NMAX·슈퍼커브·PCX·비전 110·YZF-R3·MT-03에 맞는 순정 부품을 찾아보세요. <b class="nb">기종 → 세대·연식</b> 순으로 고르면 부품 분류가 열려요.</p>' +
+      '<p class="lead">내 포르자·XMAX·NMAX·슈퍼커브·PCX·비전 110·YZF-R3·MT-03에 맞는 순정 부품과 타이어 규격을 찾아보세요. <b class="nb">기종 → 세대·연식</b> 순으로 고르면 순정 부품과 타이어 탭이 열려요.</p>' +
       '<div class="sec-head"><h2>기종을 선택하세요</h2><span class="hint">국내 판매 모델 위주로 담았어요</span></div>' +
       '<div class="mgrid">';
     GROUPS.forEach(function (g) {
@@ -860,7 +978,7 @@
     var unit = g.unit || '세대';
     var fullName = g.brand + ' · ' + g.name + (g.en ? ' (' + g.en + ')' : '');
     var html = '<section class="view view-gens">' +
-      '<p class="lead"><b>' + esc(fullName) + '</b> ' + (g.lead || '국내 판매 모델은') + ' <span class="nb">' + g.fams.length + '개 ' + esc(unit) + '로</span> 나뉘어요. 내 차의 세대·연식을 고르면 부품 분류가 열려요.</p>' +
+      '<p class="lead"><b>' + esc(fullName) + '</b> ' + (g.lead || '국내 판매 모델은') + ' <span class="nb">' + g.fams.length + '개 ' + esc(unit) + '로</span> 나뉘어요. 내 차의 세대·연식을 고르면 부품 분류와 타이어 규격이 열려요.</p>' +
       '<div class="sec-head"><h2>세대·연식을 선택하세요</h2><span class="hint">' + g.fams.length + '개 ' + esc(unit) + '</span></div>' +
       '<div class="ylist">';
     g.fams.forEach(function (id) {
@@ -897,11 +1015,157 @@
     return CONS.filter(function (c) { return c.attach.indexOf(secId) >= 0 && c.fam.indexOf(famId) >= 0; });
   }
 
+  // ----- 타이어 탭 (1단계: 순정 규격 + 스마트스토어 판매 타이어 매칭) -----
+  function tireTabs(active) {
+    return '<div class="vtabs" role="tablist" aria-label="보기 전환">' +
+      '<button type="button" role="tab" class="vtab" data-vtab="parts" aria-selected="' + (active === 'parts' ? 'true' : 'false') + '">순정 부품</button>' +
+      '<button type="button" role="tab" class="vtab" data-vtab="tire" aria-selected="' + (active === 'tire' ? 'true' : 'false') + '">타이어</button>' +
+      '</div>';
+  }
+  function tireCard(it, pos, kind, stockSize) {
+    if (!TIRES || !TIRES.products) return '';
+    var prod = TIRES.products[it.p];
+    if (!prod) return '';
+    var out = !!it.out;
+    var isWide = kind === 'wide';
+    var posKo = pos === 'front' ? '앞' : '뒤';
+    return '<article class="tcard' + (out ? ' is-out' : '') + (isWide ? ' is-wide' : '') + '">' +
+      '<div class="tcard-head">' +
+        '<span class="tposbadge">' + posKo + '</span>' +
+        '<span class="tbrand">' + esc(prod.brand) + '</span>' +
+        (isWide ? '<span class="tsizebadge wide">광폭</span>' : '') +
+        (out ? '<span class="badge out">품절</span>' : '<span class="badge ok">구매 가능</span>') +
+      '</div>' +
+      '<h3 class="tname">' + esc(prod.name) + '</h3>' +
+      (it.o ? '<div class="topt"><span class="toptk">옵션</span>' + esc(it.o) + '</div>' : '') +
+      (isWide ? '<p class="twide-note">순정 ' + esc(stockSize) + '보다 폭이 넓은 ' + esc(it.sz || '') + ' 옵션이에요</p>' : '') +
+      '<div class="tcard-foot">' +
+        '<div class="tprice-box">' +
+          '<div class="tprice-line"><span class="pprice">' + num(it.price) + '<span class="w">원</span></span>' +
+            (it.list > it.price ? '<s class="twas">' + num(it.list) + '원</s>' : '') +
+          '</div>' +
+          '<div class="tsub">' + esc(prod.delivery || '') + '</div>' +
+        '</div>' +
+        '<a class="tlink" href="' + escapeAttr(prod.url) + '" target="_blank" rel="noopener">스마트스토어 바로가기 ' + icon('arrow-right') + '</a>' +
+      '</div>' +
+      (out ? '<p class="tout-note">현재 품절된 상품이에요. 재입고 여부는 스마트스토어 상품 페이지에서 확인해 주세요.</p>' : '') +
+    '</article>';
+  }
+  function tireCounts(items) {
+    var inN = 0, outN = 0;
+    items.forEach(function (it) { if (it.out) outN++; else inN++; });
+    return { inN: inN, outN: outN };
+  }
+  function tirePartLabel(items, kind, short) {
+    var c = tireCounts(items || []);
+    var pre = kind === 'wide' ? '광폭' : '순정';
+    if (!items || !items.length) return kind === 'wide' ? '' : pre + ' 0종';
+    if (!c.inN) return short && kind === 'wide' ? pre + ' 품절' : pre + ' 품절 ' + c.outN + '종';
+    return pre + ' ' + c.inN + '종' + ((c.outN && !short) ? ' · 품절 ' + c.outN : '');
+  }
+  function tireShortCount(grp) {
+    grp = grp || {};
+    var parts = [tirePartLabel(grp.stock || [], 'stock', true)];
+    if ((grp.wide || []).length) parts.push(tirePartLabel(grp.wide, 'wide', true));
+    return parts.join(' · ');
+  }
+  // 상단 앞/뒤 전환 카드 (2열) — 누르면 그 위치만 모아 보고, 다시 누르면 전체 보기
+  function tposPicks(fd, mm) {
+    var mk = function (pos, size, grp) {
+      var posKo = pos === 'front' ? '앞' : '뒤';
+      return '<button type="button" class="tpick tpick-' + pos + '" data-tpos="' + pos + '" aria-pressed="' + (state.tpos === pos ? 'true' : 'false') + '" aria-label="' + posKo + ' 타이어 ' + esc(size) + ' ' + esc(tireShortCount(grp)) + '만 보기">' +
+          '<span class="tpick-top"><span class="tpick-pos" aria-hidden="true">' + posKo + '</span><span class="tpick-k">' + posKo + ' 타이어</span></span>' +
+          '<span class="tpick-size">' + esc(size) + '</span>' +
+          '<span class="tpick-foot"><span class="tpick-n">' + esc(tireShortCount(grp)) + '</span><span class="tpick-now">' + icon('check') + '보는 중</span></span>' +
+        '</button>';
+    };
+    return '<div class="tpickhead"><span class="tpickhint">앞·뒤 타이어 규격 한눈에 보기</span>' +
+        '<button type="button" class="tallbtn" data-tpos="all" aria-pressed="' + (state.tpos === 'all' ? 'true' : 'false') + '">전체 보기</button></div>' +
+      '<div class="tpicks' + (state.tpos === 'all' ? '' : ' is-filtered') + '" role="group" aria-label="앞·뒤 타이어 보기 전환">' +
+        mk('front', fd.front, mm.front || { stock: [], wide: [] }) +
+        mk('rear', fd.rear, mm.rear || { stock: [], wide: [] }) +
+      '</div>';
+  }
+  function tireGroupHtml(pos, size, grp, hidden) {
+    var posKo = pos === 'front' ? '앞' : '뒤';
+    grp = grp || { stock: [], wide: [] };
+    var stock = grp.stock || [], wide = grp.wide || [];
+    var label = posKo + ' 타이어 · 순정 규격';
+    var cntHtml = '<span class="tcnt">' + esc(tirePartLabel(stock, 'stock', false)) + '</span>' +
+      (wide.length ? '<span class="tcnt tcnt-wide">' + esc(tirePartLabel(wide, 'wide', false)) + '</span>' : '');
+    var html = '<section class="tgroup tgroup-' + pos + '" data-tposgroup="' + pos + '"' + (hidden ? ' hidden' : '') + '>' +
+      '<div class="tspec">' +
+        '<span class="tspec-pos">' + posKo + '</span>' +
+        '<div class="tspec-main">' +
+          '<div class="tspec-label">' + label + '</div>' +
+          '<div class="tspec-size">' + esc(size) + '</div>' +
+        '</div>' +
+        '<span class="tspec-count">' + cntHtml + '</span>' +
+      '</div>' +
+      '<div class="tcards">';
+    if (!stock.length) {
+      html += '<article class="tcard tempty">' +
+        '<span class="tposbadge">' + posKo + '</span>' +
+        '<span class="badge wait">규격 안내 · 준비 중</span>' +
+        '<p class="tempty-msg">' + (wide.length ? '순정 사이즈 판매 타이어는 아직 준비 중이에요. 아래 광폭 옵션을 참고하세요.' : '이 규격에 맞는 판매 타이어는 아직 준비 중이에요.') + '</p>' +
+      '</article>';
+    } else {
+      stock.forEach(function (it) { html += tireCard(it, pos, 'stock', size); });
+    }
+    html += '</div>';
+    if (wide.length) {
+      html += '<div class="twhead">' +
+          '<span class="tsizebadge wide">광폭</span>' +
+          '<span class="twhead-t">광폭 옵션 <b>' + wide.length + '종</b></span>' +
+          '<span class="twhead-note">순정보다 폭이 넓은 옵션이에요</span>' +
+        '</div>' +
+        '<div class="tcards">';
+      wide.forEach(function (it) { html += tireCard(it, pos, 'wide', size); });
+      html += '</div>';
+    }
+    html += '</section>';
+    return html;
+  }
+  function applyTpos() {
+    var tp = state.tpos;
+    var box = el.main.querySelector('.tpicks');
+    if (!box) return;
+    box.classList.toggle('is-filtered', tp !== 'all');
+    var btns = el.main.querySelectorAll('[data-tpos]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-tpos') === tp ? 'true' : 'false');
+    }
+    var gs = el.main.querySelectorAll('[data-tposgroup]');
+    for (var j = 0; j < gs.length; j++) {
+      var gv = gs[j].getAttribute('data-tposgroup');
+      gs[j].hidden = (tp !== 'all' && gv !== tp);
+    }
+  }
+  function viewTire() {
+    var f = FAM[state.family];
+    if (!f) return viewHome();
+    var html = '<section class="view view-tire">' + tireTabs('tire');
+    var fd = (TIRES && TIRES.families) ? TIRES.families[f.id] : null;
+    if (!fd) {
+      return html + '<p class="lead">이 기종의 타이어 규격 정보가 아직 없어요.</p></section>';
+    }
+    var mm = (TIRES.matches || {})[f.id] || { front: { stock: [], wide: [] }, rear: { stock: [], wide: [] } };
+    var tp = state.tpos || 'all';
+    html += '<p class="lead"><b>' + esc(genLabel(f) + ' ' + yearsTilde(f.yearsLong) + '년식') + '</b>의 순정 타이어 규격은 <b class="nb"><span class="tlead-front">앞 ' + esc(fd.front) + '</span> · <span class="tlead-rear">뒤 ' + esc(fd.rear) + '</span></b>예요. 앞·뒤 규격에 맞는 모토플랜트 스마트스토어 판매 타이어를 순정·광폭으로 나눠 모았어요.</p>' +
+      tposPicks(fd, mm) +
+      tireGroupHtml('front', fd.front, mm.front, tp !== 'all' && tp !== 'front') +
+      tireGroupHtml('rear', fd.rear, mm.rear, tp !== 'all' && tp !== 'rear') +
+      '<p class="fsrc">순정 타이어 규격은 혼다코리아·야마하(YSK) 공식 제원 기준이에요. 판매 상품·가격은 ' + esc(String(TIRES.generated || '').replace(/-/g, '.')) + ' 모토플랜트 스마트스토어 조회 기준이며, 할인·재고·배송비는 스마트스토어 상품 페이지에서 최종 확인됩니다. 표시 가격은 앞·뒤 옵션 선택 기준 판매가예요. <b>광폭</b>은 같은 위치·같은 림 지름에서 순정보다 단면폭이 10mm 넓고 외경이 순정의 ±4% 이내인 실제 판매 옵션이에요.</p>' +
+      '</section>';
+    return html;
+  }
+
   // ----- 2단계: 대분류 카드 12개 -----
   function viewCats() {
     var f = FAM[state.family];
     var catLead = f.catLead || (f.variants.length > 1 ? '국내 판매 ' + f.variants.length + '개 연식·사양을 하나로 통합했어요.' : '국내 판매 카탈로그 한 권을 그대로 담았어요.');
     var html = '<section class="view view-cats">' +
+      tireTabs('parts') +
       '<p class="lead"><b>' + esc(genLabel(f) + ' ' + yearsTilde(f.yearsLong) + '년식') + '</b> ' + catLead + ' 분류를 누르면 통합 전개도와 품번 리스트가 바로 열려요.</p>' +
       (f.note ? '<div class="famnote">' + icon('info') + '<p>' + esc(f.note) + '</p></div>' : '') +
       '<div class="catgrid">';
@@ -1230,11 +1494,12 @@
     if (v === 'home') el.main.innerHTML = viewHome();
     else if (v === 'gens') el.main.innerHTML = viewGens();
     else if (v === 'cats') el.main.innerHTML = viewCats();
+    else if (v === 'tire') el.main.innerHTML = viewTire();
     else if (v === 'parts') el.main.innerHTML = viewParts();
     else if (v === 'fiche') el.main.innerHTML = viewFiche();
     else if (v === 'search') el.main.innerHTML = viewSearch();
     else if (v === 'check') el.main.innerHTML = viewCheck();
-    el.main.classList.toggle('no-bar', v === 'check');
+    el.main.classList.toggle('no-bar', v === 'check' || v === 'tire');
     if (el.chkFoot) el.chkFoot.hidden = !(v === 'check' && picked.size > 0);
     if (isFiche) {
       var fb = el.main.querySelector('.fiche-body');
@@ -1253,7 +1518,8 @@
   }
   function updateBar() {
     var v = state.view;
-    var show = (v !== 'check') && (picked.size > 0 || (v !== 'home' && v !== 'gens'));
+    // 주문 바는 체크리스트·타이어 탭에서 숨긴다 (타이어 카드 가격을 가리지 않게). 순정 부품으로 돌아오면 그대로 다시 표시.
+    var show = (v !== 'check' && v !== 'tire') && (picked.size > 0 || (v !== 'home' && v !== 'gens'));
     el.bar.hidden = !show;
     if (!show) return;
     el.barN.textContent = picked.size;
@@ -1296,6 +1562,17 @@
     state.model = GROUP_BY_FAM[famId] ? GROUP_BY_FAM[famId].id : state.model;
     state.cat = null; state.section = null; state.view = 'cats'; renderAll(true);
   }
+  function goTire() {
+    if (!state.family) return;
+    state.tpos = 'all';
+    state.view = 'tire';
+    renderAll(true);
+  }
+  function goTireParts() {
+    if (!state.family) return;
+    state.view = 'cats';
+    renderAll(true);
+  }
   function goFiche(catId, sectionId) {
     state.cat = catId;
     var secs = secsFor(FAM[state.family], catId);
@@ -1318,6 +1595,7 @@
       state.view = (state.prevView && state.prevView !== 'check') ? state.prevView : (state.cat ? 'fiche' : (state.family ? 'cats' : (state.model ? 'gens' : 'home')));
       renderAll(true); return;
     }
+    if (v === 'tire') { state.view = 'cats'; renderAll(true); return; }
     if (v === 'fiche' || v === 'parts') { state.cat = null; state.section = null; state.view = 'cats'; renderAll(true); return; }
     if (v === 'cats') {
       var gm = (state.family && GROUP_BY_FAM[state.family]) ? GROUP_BY_FAM[state.family].id : state.model;
@@ -1341,10 +1619,20 @@
     renderTop(); renderMain();
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest('[data-model],[data-family],[data-cat],[data-section],[data-allparts],[data-openfiche],[data-zoom],[data-add],[data-done],[data-del],#backBtn,#barBtn,#clearSearch,#goParts,#clearSelectedBtn') : null;
+    var t = e.target.closest ? e.target.closest('[data-model],[data-family],[data-cat],[data-section],[data-allparts],[data-openfiche],[data-zoom],[data-add],[data-done],[data-del],[data-vtab],[data-tpos],#backBtn,#barBtn,#clearSearch,#goParts,#clearSelectedBtn') : null;
     if (!t) return;
 
     if (t.id === 'backBtn') { goBack(); return; }
+    var dtp = t.getAttribute('data-tpos');
+    if (dtp) {
+      if (dtp === 'all') state.tpos = 'all';
+      else state.tpos = (state.tpos === dtp ? 'all' : dtp);
+      applyTpos();
+      return;
+    }
+    var vt = t.getAttribute('data-vtab');
+    if (vt === 'tire') { goTire(); return; }
+    if (vt === 'parts') { goTireParts(); return; }
     if (t.id === 'barBtn') { if (picked.size) goCheck(); return; }
     if (t.id === 'clearSearch') { clearSearch(); return; }
     if (t.id === 'goParts') { if (state.family) goCats(state.family); else goHome(); return; }
@@ -1480,6 +1768,7 @@
   window.__forza = {
     state: state, picked: picked, done: done, DATA: D, PN_INFO: PN_INFO, GROUPS: GROUPS, GROUP_BY_FAM: GROUP_BY_FAM,
     goHome: goHome, goGens: goGens, goCats: goCats, goFiche: goFiche, goParts: goParts, goCheck: goCheck,
+    goTire: goTire, goTireParts: goTireParts, TIRES: TIRES,
     openZoom: openZoom, closeZoom: closeZoom, searchParts: searchParts, famLabel: famLabel, fitLabel: fitLabel
   };
 })();
